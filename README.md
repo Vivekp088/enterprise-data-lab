@@ -2,6 +2,8 @@
 
 # Service Desk Data Lab
 
+[**Illustrated case study**](docs/case-study/README.md) · [Open demo](https://vivekp088.github.io/work/bi/pipeline.html)
+
 Follow a ticket from raw CSV to a verified warehouse, a predictive model and a decision.
 
 [Build the data pipeline](https://vivekp088.github.io/work/bi/pipeline.html) · [Run SQL and Python](https://vivekp088.github.io/work/bi/code.html) · [Visual analysis](https://vivekp088.github.io/work/bi/#visuals) · [Download files](https://vivekp088.github.io/work/bi/#files)
