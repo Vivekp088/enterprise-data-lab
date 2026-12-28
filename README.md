@@ -1,5 +1,7 @@
 <div align="center">
 
+[Reconcile the reporting denominator · regression guide](CONTRIBUTING.md) · [All 10 demos](https://github.com/Vivekp088/Vivekp088/blob/main/docs/case-studies.md)
+
 # Service Desk Data Lab
 
 [**Illustrated case study**](docs/case-study/README.md) · [Open demo](https://vivekp088.github.io/work/bi/pipeline.html)
