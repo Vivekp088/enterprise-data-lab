@@ -51,19 +51,29 @@ jobs:
           path: notebooks/*executed.ipynb
   postgres:
     runs-on: ubuntu-24.04
-    services:
-      postgres:
-        image: public.ecr.aws/docker/library/postgres:17
-        env:
-          POSTGRES_DB: service_desk
-          POSTGRES_USER: lab_owner
-          POSTGRES_PASSWORD: ci-only
-        ports:
-          - 5432:5432
-        options: --health-cmd "pg_isready -U lab_owner -d service_desk" --health-interval 5s --health-timeout 5s --health-retries 12
+    timeout-minutes: 15
     env:
-      DATABASE_URL: postgresql://lab_owner:ci-only@localhost:5432/service_desk
+      DATABASE_URL: postgresql://lab_owner:ci-only@127.0.0.1:5432/service_desk
     steps:
+      - name: Start isolated PostgreSQL 17
+        run: |
+          set -eu
+          image=docker.io/library/postgres:17
+          if ! timeout 120 docker pull "$image"; then
+            image=public.ecr.aws/docker/library/postgres:17
+            timeout 120 docker pull "$image"
+          fi
+          docker run -d --name bi-postgres -p 127.0.0.1:5432:5432 \
+            -e POSTGRES_DB=service_desk -e POSTGRES_USER=lab_owner \
+            -e POSTGRES_PASSWORD=ci-only "$image"
+          for attempt in {1..30}; do
+            if docker exec bi-postgres pg_isready -h 127.0.0.1 -U lab_owner -d service_desk; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo 'PostgreSQL failed to become ready' >&2
+          exit 1
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -78,6 +88,9 @@ jobs:
           python verify_database.py --engine postgres
       - name: Validate analytical queries
         run: python run_queries.py --engine postgres
+      - name: Remove test database
+        if: always()
+        run: docker rm -fv bi-postgres
   browser:
     runs-on: ubuntu-24.04
     steps:
