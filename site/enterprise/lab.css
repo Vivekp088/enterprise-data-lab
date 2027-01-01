@@ -271,3 +271,24 @@ dialog h2{font-size:27px}
 .evidence a{display:block;min-height:44px}
 @media(max-width:970px){.paths{grid-template-columns:1fr}}
 @media(max-width:700px){#home .focus{grid-row:1}.mission{font-size:14px}.paths{gap:10px}}
+
+.profitCall{background:linear-gradient(120deg,#fff,#eff0ff);margin:20px 0}
+.rfilters,#bands{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}
+.rfilters label{display:grid;gap:5px;flex:1 1 135px;font-size:13px}
+.rfilters p{background:#eff8f6;color:#165c53;padding:12px;border-radius:12px;margin:0}
+#bands button{display:flex;align-items:center;gap:7px;padding:8px 12px}
+#bands [aria-pressed=true]{border-color:#5445cd;background:#efedff;color:#392d95}
+#bands i{width:11px;height:11px;border-radius:50%}
+#profit article,#engineering article{min-width:0;max-width:100%;margin-bottom:18px}
+#ribbons,.historyScroll{overflow:auto;max-width:100%}
+#ribbons svg{width:100%;height:auto;display:block;max-width:930px;margin:auto}
+#ribbons g{cursor:pointer}
+.allocation{display:grid;grid-template-columns:80px 1fr 64px 112px;align-items:center;gap:8px;margin:14px 0;font-size:14px;font-variant-numeric:tabular-nums}
+.allocation i{height:14px;border-radius:4px}
+.allocation span:last-child{text-align:right}
+@media(max-width:610px){
+.allocation{grid-template-columns:1fr 60px 102px;gap:4px;font-size:13px}
+.allocation i{grid-column:1/-1;grid-row:2;height:8px}
+.rfilters select{width:100%;min-width:0}
+#profit h1,#engineering h1{font-size:32px}
+}

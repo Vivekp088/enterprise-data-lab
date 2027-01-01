@@ -15,9 +15,9 @@
 <a href="#orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2H18V22L15 20L12 22L9 20L6 22ZM9 7H15M9 11H15M9 15H12"/></svg>Purchasing</a>
 <a href="#finance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8L12 3L21 8ZM6 11V18M12 11V18M18 11V18M3 21H21"/></svg>Finance</a>
 <a href="#support"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V11A9 9 0 0121 11V17H17V12H21M3 12H7V17H3ZM20 17Q20 21 13 21"/></svg>Service desk</a>
-<small>Analysis</small><a href="#sql"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6L2 12L8 18M16 6L22 12L16 18M14 3L10 21"/></svg>SQL studio</a><a href="#reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3V21H22M8 16V12M13 16V6M18 16V9"/></svg>Service reports</a>
+<small>Analysis</small><a href="#profit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4V20M21 4V20M3 7C11 7 13 17 21 17M3 16C11 16 13 6 21 6"/></svg>Profit explorer</a><a href="#sql"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6L2 12L8 18M16 6L22 12L16 18M14 3L10 21"/></svg>SQL studio</a><a href="#reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3V21H22M8 16V12M13 16V6M18 16V9"/></svg>Service reports</a>
 <a href="#model"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3V21H22M6 16L11 10L15 13L21 5M16 5H21V10"/></svg>Data science</a><a href="#data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6A8 3 0 1019.99 6A8 3 0 104 6M4 6V18A8 3 0 0020 18V6M4 12A8 3 0 0020 12"/></svg>Data library</a>
-</nav>
+<a href="#engineering"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H21V20H3ZM7 12L11 15L17 8"/></svg>Data checks</a></nav>
 <div class="person"><b>AS</b><div>Asteron Supply<span>Operations manager</span></div></div>
 </aside>
 <main id="content" tabindex="-1">
@@ -48,6 +48,37 @@
 </section>
 <section id="reports" hidden><div class="heading"><h2>Service reports</h2><a class="more" href="#support">← Service desk</a></div>
 <p id="reportIntro"></p><div id="report"></div></section>
+<section id="profit" hidden>
+<small>Historical analysis · July 2022 – June 2026 · Simulated USD</small>
+<h1>Profit explorer</h1>
+<article>
+<h2>Who gained share?</h2>
+<p>Each column ranks contributors from largest to smallest. Follow a color across periods or select a name to isolate it. Fiscal years end in June.</p>
+<div class="rfilters">
+<label>Measure<select id="measure"><option value="9">Operating profit</option><option value="5">Revenue</option><option value="4">Units sold</option></select></label>
+<label>Breakdown<select id="by"><option value="1">Region</option><option value="2">Product family</option></select></label>
+<label>Period<select id="grain"><option value="12">Four years</option><option value="3">Last 8 quarters</option></select></label>
+<label>Scale<select id="scaleMode"><option value="share">Share (%)</option><option value="value">Amount</option></select></label>
+</div>
+<div id="bands" role="group" aria-label="Highlight a contributor"></div>
+<div id="ribbons" tabindex="0" aria-label="Scrollable ribbon chart"></div>
+<p class="insight" id="leaders" aria-live="polite"></p>
+<details><summary>Exact amounts by period</summary><div class="historyScroll" tabindex="0"><table id="exact"></table></div></details>
+</article>
+<article id="cut"></article>
+<article><h2>Check the figures</h2><p>1,008,000 simulated sales, grouped into 1,152 monthly records. The export includes every region and family. The SQL example checks annual regional profit. Neither changes when you play the current week.</p>
+<div class="files"><button id="exportHistory">Download monthly CSV</button><a href="#sql" data-query="Regional profit">Check with SQL →</a><a href="#engineering">Data checks →</a><a href="profit.dax" download>Power BI measures ↓</a></div></article>
+</section>
+<section id="engineering" hidden>
+<small>Historical warehouse · Simulated</small><h1>Data checks</h1>
+<article><h2>From orders to operating profit</h2><p>Python creates a SQLite database for 4 hubs, 75 suppliers, 2,500 products and 1,500 customers. The staff directory has 250 employees across 10 departments. Each sales row represents one single-product order.</p>
+<p>Each monthly load replaces its own partition. The loader separates 48 deliberate zero-unit exceptions. It checks the monthly totals against the underlying sales before exporting the browser snapshot.</p>
+<div id="checksHistory" class="rfilters"></div>
+<div class="files"><a href="history.py" download>Rebuild with Python ↓</a><a href="operations.ipynb" download>Jupyter workbook ↓</a><a href="regional.m" download>MATLAB check ↓</a><a href="PHASES.md" download>Project guide ↓</a></div></article>
+<article><h2>Historical service quality</h2><p>25,000 simulated incidents. Late means recorded hours exceeded the ticket deadline. These cases share hub names with sales but have no order-level link. They cannot establish a cause for profit changes.</p>
+<div id="incidentHistory"></div><p>The working service desk uses its own 600-ticket dataset. Open a current case to trace an invoice or investigate a delay.</p>
+<div class="files"><a href="#support">Service desk →</a><a href="#profit">Profit explorer →</a></div></article>
+</section>
 <section id="model" hidden>
 <div class="heading"><div><small>Asteron Supply · Service intelligence · Jan–Jun 2026</small><h2>Data science lab</h2></div><a class="more" href="#home">Run the business →</a></div>
 <p class="introLab">Test models on 600 simulated support tickets, then run the company and see how your decisions change the backlog.</p><div id="caseContext"></div><div id="experiments" aria-label="Experiment" role="group">
@@ -71,7 +102,7 @@
 <div class="files"><a href="operations.ipynb" download>Jupyter notebook ↓</a><a href="evaluation.sql" download>SQL audit ↓</a><a href="compare.m" download>MATLAB ↓</a><a href="../files/PowerBI.zip" download>Power BI ↓</a><a href="#data">Source data →</a></div></details>
 </section>
 <section id="sql" hidden><small>Data engineering · SQLite</small><h2>SQL studio</h2>
-<p>Run a read-only query against this week’s records or audit model accuracy on the historical test set. Each run rebuilds four tables locally.</p>
+<p>Run a read-only query against this week’s records or audit model accuracy on the historical test set. Each run rebuilds local tables including monthly sales.</p>
 <div id="auditContext"></div><div class="lineage"><div><b>01 · Ingest</b>600 synthetic tickets</div><div><b>02 · Validate</b>Unique IDs, targets &amp; hours</div><div><b>03 · Fit</b>371 training · 174 test</div><div><b>04 · Join</b>3 supplier cases · 6 invoices</div></div>
 <article><div class="between"><label>Example <select id="examples"></select></label><button class="go" id="runSQL">Run query</button></div>
 <p id="schema" style="white-space:pre-line;overflow-wrap:anywhere"></p>
@@ -98,5 +129,5 @@
 <dialog id="help"><h2>Analyze Asteron Supply</h2><p>You run a small distributor for five days. Start with a customer order or investigate an unexpected supplier charge. Open the evidence behind a decision to see the SQL, reporting or predictive model involved. Ship sales orders to collect payment, investigate three supplier discrepancies and settle invoices before Friday closes.</p><p>Start with the most urgent ticket. Check the documents, choose who should verify them and apply the correction. Each fix takes two working hours. Ending a day advances the clock to the next eight-hour shift. Compare the original documents under Purchasing with your current balance under Finance.</p><p>Each day brings three orders. Check Sales orders for staffing constraints, or add an extra shift. Payroll and overhead accrue at $480 per day. Unfinished work rolls forward. Friday’s report shows what shipped, what was paid and what is still at risk. Progress lasts until you reload or restart.</p><form method="dialog"><button class="go">Got it</button></form></dialog>
 <dialog id="confirm"><h2>Restart the week?</h2><p>All simulated transactions will be cleared.</p><form method="dialog"><button value="no">Cancel</button> <button value="yes" class="go">Restart week</button></form></dialog>
 <script src="../engine.js"></script><script src="../data.js"></script><script src="ledger.js"></script><script src="../visuals.js"></script><script src="../app.js"></script><script src="lab.js"></script>
-<script src="simulation.js"></script><script src="science.js"></script><script src="studio.js"></script><script src="workspace.js"></script>
+<script src="simulation.js"></script><script src="science.js"></script><script src="studio.js"></script><script src="history.js"></script><script src="profit.js"></script><script src="workspace.js"></script>
 </body></html>

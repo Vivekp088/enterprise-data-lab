@@ -44,3 +44,7 @@ Overview opens first. Start with the supplier discrepancy, then expand How do we
 The backlog simulation independently resamples historical resolution hours within each open ticket’s queue and priority, for 2,000 trials seeded with 173. It ignores elapsed ticket age. Adjusting the target is hypothetical. SQL studio runs the existing SQLite WebAssembly distribution in a disposable worker. Queries read the current records, shipment costs, supplier balances and frozen model scores. Results are capped at 100 rows.
 
 Check Sales orders for daily capacity. An extra shift costs $240 and adds two slots for that day. Resolving the scanner incident restores Monday capacity. Operating profit recognizes cost at shipment and accrues $480 per day of payroll and overhead due the following week. The financial statement omits interest, depreciation and tax. The Friday report offers a restart. Refreshing discards the simulation.
+
+## Profit explorer
+
+Open [the ribbon chart](./index.html#profit) and [reproduction guide](PHASES.md). Historical sales use their own freight and overhead assumptions independent of the six purchase orders.

@@ -1,0 +1,32 @@
+# Asteron Supply implementation guide
+
+Start in Overview. Investigate the invoice, decide whether to release funds and check the Friday outcome. Use Profit explorer for the separate retrospective. A single week cannot be used to estimate the historical effect of your decision.
+
+| Phase | Evidence and scope |
+| --- | --- |
+| 01 Navigation | Overview leads to operations and historical analysis. |
+| 02 Company data | history.py generates four fiscal years. The seeded mix changes by region. Fixed monthly order counts limit demand inference. |
+| 03 Storage | SQLite keys connect sales to customers, products, suppliers and hubs. |
+| 04 Pipeline | Monthly replacement, rejected rows and aggregate reconciliation run locally. |
+| 05 ERP | Sales, stock, purchasing and invoice matching simulate workflows. No SAP connection. |
+| 06 Service | Work current linked tickets in Service desk. The separate incident archive is summarized by hub. |
+| 07 BI | Download monthly.csv. Import as monthly, keep period as text, then follow profit.dax. No embedded Power BI service. |
+| 08 SQL | Regional profit groups fiscal years and checks for differences. Expect 16 rows and zero differences. |
+| 09 Models | Data science tests resolution time and ticket risk on held-out cases. No causal profit predictions. |
+| 10 Visual analysis | Compare profit, revenue or units by region and family. Select a series to inspect final-period cost allocation. |
+| 11 Reproduction | operations.ipynb and regional.m can check monthly.csv locally. |
+| 12 External data | Optional Kaggle study stays separate from Asteron. |
+| 13 Governance | Synthetic identifiers only in history. Grain is one month, hub and family. All amounts are whole dollars. |
+| 14 Executive review | Friday review evaluates simulated weekly decisions. Check regional shares against dollar totals before recommending expansion. |
+| 15 Monitoring | Data checks reports build-time validations only. No live feed. |
+| 16 Documentation | Data checks links to this guide, source, notebook and MATLAB. |
+| 17 Responsive UI | Scroll the chart on narrow displays. Exact amounts are available below it. |
+| 18 Testing | Node exercises both dimensions and every metric and period. Browser tests change controls and run SQL at 320px. Manual accessibility review remains open. |
+| 19 Repository | See the enterprise README for local startup and examples. |
+| 20 Verification | Rebuild the source and compare with the published snapshot. Automated checks do not replace independent user testing. |
+
+## Reproduce
+
+From the repository root run `python site/enterprise/history.py --check` and `node tests/enterprise.cjs`. In an empty directory run the downloaded `python history.py` to generate asteron.sqlite and monthly.csv. Inspect sales and rejected locally. The site ships aggregates only.
+
+Expected four-year sales total $199,453,833. Deduct $143,955,203 in product costs, $9,579,181 freight and $14,634,394 overhead to get $31,285,055. These are simulated amounts. No tax or interest is modeled.

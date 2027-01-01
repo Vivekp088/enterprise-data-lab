@@ -63,6 +63,7 @@ function refresh(){
     <p>${done?work.length+' unshipped orders. '+usd(outstanding)+' still owed. Cash changed by '+usd(s.cash-82000)+' this week.':priority?priority[2]:'End the day to move forward.'}</p>
     ${!done&&next?caseLink(next.ticket_id,'Investigate ticket'):!done&&priority?link(priority[0],'Open '+({support:'service desk',sales:'sales orders',finance:'finance'})[priority[0]]):link('finance','Review ledger')}
     <div class="progress">Invoices settled <b>${s.paid.length} / 6</b></div><progress value="${s.paid.length}" max="6" aria-label="Invoices settled"></progress></article></div>
+    <article class="profitCall"><small>Four years of sales · Simulated</small><h2>Which region gained profit share?</h2><a class="more" href="#profit">Explore the ribbons →</a></article>
     <article class="methodGuide">
       <h3>How the business works</h3>
       <div class="paths">
@@ -108,6 +109,7 @@ function refresh(){
 let riskCase=null;
 function navigate(){
   const id=location.hash.slice(1);
+  if(id==='profit')Profit.render();
   if(id==='reports')mountReport();
   if(id==='sql'){
     el('auditContext').innerHTML=el('examples').value==='Invoice audit'?'<p class="insight">Three-way matching compares billed units with the smaller of ordered and received units. The original gap stays visible after a correction so you can trace the change. A gap needs investigation and does not automatically mean an overcharge.</p>':'';
@@ -170,7 +172,7 @@ el('guide').onclick=()=>el('help').showModal();
 el('reset').onclick=()=>{el('confirm').returnValue='';el('confirm').showModal()};
 el('confirm').onclose=()=>{if(el('confirm').returnValue==='yes'){state=Sim.create();riskCase=null;selectedCase=160;selectedPO=null;el('scope').value='all';el('priority').value='all';refresh();location.hash='home';navigate()}};
 window.addEventListener('hashchange',navigate);
-refresh();navigate();
+Profit.init();refresh();navigate();
 
 function caseStatus(id){
   const t=tickets.find(t=>t.id===id), h=state.finished[id],left=t.target-Sim.elapsed(state);

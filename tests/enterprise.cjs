@@ -85,3 +85,22 @@ assert.equal(Sim.income(shift).profit,-720);
 assert.equal(Sim.income(s).fixed,2400);
 assert.equal(Sim.income(s).extra,480);
 console.log('Model metrics, simulation, staffing and income checks passed.');
+
+const historyLab=require('node:vm').runInNewContext(['history','profit'].map(n=>fs.readFileSync('site/enterprise/'+n+'.js','utf8')).join('\n')+';({historyData,Profit})');
+const hd=historyLab.historyData;
+assert.equal(hd.rows.length,1152);
+assert.equal(new Set(hd.rows.map(r=>r.slice(0,3).join())).size,1152);
+assert.equal(hd.incidents.reduce((s,r)=>s+r[1],0),25000);
+assert.equal(hd.totals[0],1008000);
+assert(hd.rows.every(r=>r[9]===r[5]-r[6]-r[7]-r[8]));
+hd.totals.forEach((n,i)=>assert.equal(n,hd.rows.reduce((s,r)=>s+r[i+3],0)));
+for(const k of [4,5,9])for(const dim of [1,2])for(const width of [3,12]){
+ const groups=historyLab.Profit.periods(dim,k,width);
+ assert.equal(groups.length,width===3?8:4);
+ for(const [i,c] of groups.entries()){
+  const from=(width===3?24:0)+i*width;
+  assert.equal(c.sum,hd.rows.filter(r=>r[0]>=from&&r[0]<from+width).reduce((s,r)=>s+r[k],0));
+  assert(Math.abs(c.bars.reduce((s,b)=>s+b.share,0)-1)<1e-10);
+  assert(c.bars.every((b,j)=>!j||b.v<=c.bars[j-1].v));
+ }
+}

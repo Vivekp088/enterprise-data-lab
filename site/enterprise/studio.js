@@ -109,6 +109,11 @@ el('predCSV').onclick=()=>{
 };
 
 const queries={
+ 'Regional profit':`SELECT CAST(substr(period,1,4) AS INTEGER)
+ + (substr(period,6,2) >= '07') AS fiscal_year, region,
+ SUM(profit) AS operating_profit,
+ SUM(revenue-cogs-freight-overhead)-SUM(profit) AS difference
+ FROM monthly GROUP BY 1,2 ORDER BY 1,3 DESC`,
   'Model accuracy':`SELECT queue, count(*) AS tickets,
        round(avg(abs(actual-linear)),3) AS linear_mae,
        round(avg(abs(actual-ridge)),3) AS ridge_mae,
@@ -135,6 +140,7 @@ FROM tickets GROUP BY queue`
 };
 function sqlTables(){
   return {
+    monthly:Profit.table,
     tickets:[['id','queue','priority','status','hours','target','risk'],...liveRows().map(t=>[t.id,t.queue,t.priority,t.status,t.hours,t.target,lab.risk(t)])],
     suppliers:[['po','supplier','product','ticket','stock','due','ordered','received','billed','unit_usd','case_status'],...ledger.map((o,i)=>[o.order_id,o.supplier,o.product,o.ticket_id||null,state.stock[i],state.due[i],o.ordered,o.received,o.billed,o.unit_usd,!o.ticket_id?"Matched":state.resolved.includes(o.ticket_id)?"Resolved":"Open"])],
     predictions:[['id','queue','actual','linear','ridge','late','risk'],...lab.test.map(t=>[t.id,t.queue,t.hours,lab.models.line(t),lab.models.ridge(t),+(t.hours>t.target),lab.risk(t)])],
@@ -167,7 +173,7 @@ function runQuery(){
   job.postMessage({tables,sql:el('sqlEditor').value.trim()});
 }
 const studioURL=document.currentScript.src;
-for(const name of Object.keys(queries))el('examples').add(new Option(name,name));
+for(const name of Object.keys(queries).sort((a,b)=>Number(b==='Model accuracy')-Number(a==='Model accuracy')))el('examples').add(new Option(name,name));
 el('examples').onchange=()=>{el('auditContext').replaceChildren();el('sqlEditor').value=queries[el('examples').value];runQuery()};
 el('sqlEditor').value=queries['Model accuracy'];
 el('runSQL').onclick=runQuery;
