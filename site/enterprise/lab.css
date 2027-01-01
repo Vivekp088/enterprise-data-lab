@@ -292,3 +292,100 @@ dialog h2{font-size:27px}
 .rfilters select{width:100%;min-width:0}
 #profit h1,#engineering h1{font-size:32px}
 }
+
+/* Workspace navigation and typography */
+html{scrollbar-gutter:stable}
+.brand,.brand:hover{color:var(--ink);text-decoration:none;font-weight:730}
+.logo{height:26px;width:25px}
+#menu{display:none}
+aside{padding:0 13px}
+.mast{display:flex;align-items:center;justify-content:space-between}
+nav small{margin:18px 13px 6px}
+nav a{font-size:14px;padding:10px 12px;margin:2px 0;min-height:44px}
+nav a:hover{background:#f4f6fb;color:var(--ink)}
+nav a[aria-current]{color:#4034ac;background:#edebff;font-weight:670}
+nav a[aria-current] svg{stroke-width:2.2}
+.person{padding:14px 6px}
+header button:hover{color:var(--blue);background:#e9eafb}
+header #reset{border:1px solid #d5daea;background:white;padding-inline:12px}
+header #reset:hover{border-color:#a3a0dc}
+section{padding-top:24px}
+#support,#data{border-top:none}
+h1,h2,h3{line-height:1.17;text-wrap:balance}
+section :is(h1,h2)[tabindex="-1"]:focus{outline:none}
+article h2,#support #desk~h2{font-size:clamp(21px,2vw,26px);letter-spacing:-.032em;margin:4px 0 10px}
+section>:is(h1,h2)+article{margin-top:21px}
+section>article:last-child,article>p:last-child{margin-bottom:0}
+#data .files+article{margin-top:22px}
+.files a{color:#42379d;font-weight:600;font-size:14px;background:#f6f6ff;border-color:#dedff3;display:flex;align-items:center;min-height:44px;padding:10px 14px}
+.files a:hover{background:#e8e8ff}
+select{min-width:0;max-width:100%}
+button:disabled{opacity:1;cursor:default;color:#667186;background:#eff2f6}
+.stat:not(a):hover{border-color:var(--rule);box-shadow:0 12px 28px -20px #22355a22}
+.profitCall{display:grid;grid-template-columns:1fr minmax(160px,30%);column-gap:18px;align-items:center}
+.profitCall svg{grid-area:1/2/4/3;width:100%;max-width:300px;justify-self:end}
+.profitCall a{justify-self:start}
+.profitCall h2{margin-bottom:0}
+.rfilters label{justify-content:stretch}
+.rfilters select{width:100%}
+.scrollHint{font-size:13px;color:var(--muted);margin:0 0 10px}
+#ribbons{padding-bottom:8px}
+#exact{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+#exact :is(td,th){white-space:nowrap;padding:12px;text-align:right;border-bottom:1px solid var(--rule)}
+#exact th{background:#f4f5fa}
+#exact tr>:first-child{position:sticky;left:0;text-align:left}
+summary{cursor:pointer;font-weight:600;color:#4135aa;padding:12px 0;min-height:44px}
+#sql .lineageHelp{margin:-12px 0 12px}
+#sql .schemaHelp{margin:8px 0}
+#schema{font:13px/1.8 monospace;white-space:pre-line;overflow-wrap:anywhere;max-width:none;background:#f5f6fa;padding:14px;border-radius:12px}
+#sqlEditor{margin-bottom:14px}
+#sqlResults,#ribbons,.historyScroll{scrollbar-color:#a6adc7 #f2f4fa}
+#checksHistory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+#checksHistory p{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+#checksHistory b{font-size:13px}
+@media(max-width:860px){
+ aside{display:block;position:sticky;top:0;z-index:5;padding:0 4%;overflow:visible;box-shadow:0 2px 12px #23325c08}
+ .mast{height:56px}
+ .brand{font-size:16px;letter-spacing:-.5px}
+ #menu{display:block;padding:6px 12px;font-weight:600;color:#4236aa;background:#f3f2ff}
+ #menu:after{content:' ↓'}
+ #menu[aria-expanded=true]:after{content:' ×'}
+ #routes{display:none}
+ #routes.expanded{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;position:absolute;top:100%;left:0;max-height:calc(100dvh - 60px);overflow:auto;background:white;padding:0 4% 14px;border-bottom:1px solid var(--rule);box-shadow:0 22px 30px #17213a20}
+ #routes small{display:block;grid-column:1/-1;margin:10px 5px 3px}
+ #routes a{padding:7px;font-size:13px;gap:6px;margin:0;white-space:normal}
+ #routes svg{width:16px;flex:none}
+ html{scroll-padding-top:60px}
+ .skip:focus{z-index:8}
+ header>div{flex-wrap:wrap}
+ header{min-height:58px;flex-wrap:wrap}
+ header #reset{padding:6px}
+ section{padding-top:16px}
+ .stat b{font-size:clamp(18px,5.7vw,25px)}
+}
+@media(max-width:620px){
+ .profitCall{display:block}.profitCall svg{display:none}
+ .rfilters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rfilters select{padding:6px 3px;font-size:13px}
+ .entry>:last-child,.more{max-width:100%}
+ .entry{gap:6px}
+ #sqlEditor{padding:12px}
+ #sql .between label,#sql .between select{width:100%}
+ #support .board label{flex-wrap:wrap}
+ .heading .more{flex-shrink:1}
+ .files a{flex:1 1 140px}
+ .cash{font-size:20px}
+ .strip div,.stat,.entry>div{min-width:0}
+ #profit h1,#engineering h1,h1,section>h2,.heading h2{font-size:27px}
+ #home .heading h1{font-size:24px}
+}
+@media(max-width:420px){
+ header .tag{display:none}
+ #home .heading{align-items:end}
+ #home .heading>div{flex:1}
+ #home .heading h1{font-size:22px}
+ header button{font-size:12px}
+ .strip b{font-size:18px}
+ .rfilters{grid-template-columns:minmax(0,1fr)}
+}
+

@@ -25,6 +25,7 @@ const Profit=(()=>{
   const share=el('scaleMode').value==='share',max=Math.max(...cols.map(c=>c.sum));
   const value=v=>k===4?v.toLocaleString('en-US'):money(v);
   const compact=v=>(k===4?'':'$')+(v/1e6).toFixed(2)+'M';
+  el('chartName').textContent=(share?'Share of ':'Total ')+el('measure').selectedOptions[0].text.toLowerCase()+' by '+el('by').selectedOptions[0].text.toLowerCase();
   const chosen=selected<0?cols.at(-1).bars[0].j:selected;
   const rank=c=>c.bars.findIndex(b=>b.j===chosen)+1;
   const first=cols[0],last=cols.at(-1);
@@ -63,6 +64,10 @@ const Profit=(()=>{
  }
  function init(){
   legend();
+  const chart=el('ribbons');
+  const updateHint=()=>document.querySelector('.scrollHint').hidden=chart.scrollWidth<=chart.clientWidth+1;
+  new ResizeObserver(updateHint).observe(chart);
+  el('grain').addEventListener('change',()=>requestAnimationFrame(updateHint));
   el('by').onchange=()=>{selected=-1;legend();render()};
   for(const id of ['measure','scaleMode','grain'])el(id).onchange=render;
   el('profit').onclick=e=>{
@@ -77,5 +82,23 @@ const Profit=(()=>{
   el('checksHistory').innerHTML=Object.entries(d.checks).map(([n,v])=>`<p>${n} · <b>${v?'Passed':'Failed'}</b></p>`).join('');
   el('incidentHistory').innerHTML=d.incidents.map(([h,n,late,hours])=>`<p><b>${d.hubs[h]}</b> · ${n} tickets · ${pct(late/n)} late · ${(hours/n).toFixed(1)} hours on average</p>`).join('');
  }
- return {table,periods,init,render};
+ function preview(){
+  const columns=periods(1,9,12);
+  const last=[];
+  let paths='',blocks='';
+  columns.forEach(({bars},i)=>{
+   let y=0;
+   for(const {share,j} of bars){
+    const x=i*78,b=y+share*80;
+    if(i){
+     const [t,u]=last[j];
+     paths+='<path fill="'+colors[j]+'" opacity=".28" d="M'+(x-58)+' '+t+'c29 0 29 '+(y-t)+' 58 '+(y-t)+'V'+b+'c-29 0 -29 '+(u-b)+' -58 '+(u-b)+'Z"/>';
+    }
+    blocks+='<rect fill="'+colors[j]+'" x="'+x+'" y="'+y+'" width="20" height="'+(b-y-1)+'" rx="2"/>';
+    last[j]=[y,b];y=b;
+   }
+  });
+  return '<svg aria-hidden="true" viewBox="0 0 254 80">'+paths+blocks+'</svg>';
+ }
+ return {table,periods,init,render,preview};
 })();

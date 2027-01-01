@@ -21,7 +21,7 @@ function cashChart(){
     balance+=total(state.log.filter(e=>e.day===day),e=>e.delta);
     values.push(balance);labels.push(days[day-1].slice(0,3));
   }
-  const min=Math.max(0,Math.floor(Math.min(...values)/10000)*10000-10000);
+  const min=Math.floor(Math.min(...values)/10000)*10000-10000;
   const step=Math.ceil((Math.max(...values)-min+1000)/20000)*5000;
   const x=i=>63+i*498/(values.length-1),y=v=>207-(v-min)*43/step;
   const points=values.map((v,i)=>x(i)+','+y(v)).join(' ');
@@ -63,7 +63,7 @@ function refresh(){
     <p>${done?work.length+' unshipped orders. '+usd(outstanding)+' still owed. Cash changed by '+usd(s.cash-82000)+' this week.':priority?priority[2]:'End the day to move forward.'}</p>
     ${!done&&next?caseLink(next.ticket_id,'Investigate ticket'):!done&&priority?link(priority[0],'Open '+({support:'service desk',sales:'sales orders',finance:'finance'})[priority[0]]):link('finance','Review ledger')}
     <div class="progress">Invoices settled <b>${s.paid.length} / 6</b></div><progress value="${s.paid.length}" max="6" aria-label="Invoices settled"></progress></article></div>
-    <article class="profitCall"><small>Four years of sales · Simulated</small><h2>Which region gained profit share?</h2><a class="more" href="#profit">Explore the ribbons →</a></article>
+    <article class="profitCall"><small>Four years of sales · Simulated</small><h2>Which region gained profit share?</h2><a class="more" href="#profit">Open profit explorer →</a>${Profit.preview()}</article>
     <article class="methodGuide">
       <h3>How the business works</h3>
       <div class="paths">
@@ -107,7 +107,28 @@ function refresh(){
     <p>Company-wide · ${m.open} open · ${m.within} of ${m.resolved} completed on time</p></article>`);
 }
 let riskCase=null;
-function navigate(){
+const menu=el('menu'), routes=el('routes');
+function menuState(open){
+  menu.setAttribute('aria-expanded',String(open));
+  routes.classList.toggle('expanded',open);
+  menu.textContent=open?'Close':'Menu';
+}
+menu.onclick=()=>menuState(!routes.classList.contains('expanded'));
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&routes.classList.contains('expanded')){menuState(false);menu.focus()}
+});
+document.addEventListener('click',e=>{
+  if(!e.target.closest('aside'))menuState(false);
+  const route=e.target.closest('aside a');
+  if(route&&route.hash===location.hash){
+    e.preventDefault();menuState(false);el('content').focus({preventScroll:true});window.scrollTo(0,0);
+  }
+});
+document.querySelector('.skip').onclick=e=>{
+  e.preventDefault();menuState(false);el('content').focus({preventScroll:true});window.scrollTo(0,0);
+};
+function navigate(event){
+  menuState(false);
   const id=location.hash.slice(1);
   if(id==='profit')Profit.render();
   if(id==='reports')mountReport();
@@ -119,7 +140,7 @@ function navigate(){
   const active=Array.from(document.querySelectorAll('main>section')).find(n=>n.id===id)||el('home');
   for(const section of document.querySelectorAll('main>section'))section.hidden=section!==active;
   for(const a of document.querySelectorAll('nav a')){
-    if(a.hash==='#'+active.id){a.setAttribute('aria-current','page');a.scrollIntoView({block:'nearest',inline:'nearest'})}
+    if(a.hash==='#'+active.id){a.setAttribute('aria-current','page');if(menu.offsetWidth===0)a.scrollIntoView({block:'nearest',inline:'nearest'})}
     else a.removeAttribute('aria-current');
   }
   if(active.id==='model'){
@@ -127,7 +148,9 @@ function navigate(){
     el('caseContext').innerHTML=t?`<div class="insight"><b>Ticket #${t.id} · ${t.queue} · ${t.priority}</b><br>The intake model estimated ${(100*lab.risk(t)).toFixed(1)}% risk of missing the ${t.target}h target. The alert threshold determines who gets flagged. Your timing determines the outcome. ${caseLink(t.id,'Return to case')}</div>`:'';
     model();
   }
-  document.title=active.querySelector('h1,h2').innerText+' · Enterprise Data Lab';
+  const title=active.querySelector('h1,h2');
+  document.title=title.innerText+' · Enterprise Data Lab';
+  if(event){title.tabIndex=-1;title.focus({preventScroll:true})}
   el('status').textContent='';
   window.scrollTo(0,0);
   if(id==='orders')el('rows').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
@@ -230,7 +253,9 @@ async function mountReport(){
       const sheet=document.createElement('link');
       sheet.rel='stylesheet';sheet.href='../'+name+'.css';return sheet;
     });
-    root.replaceChildren(...styles,panel);
+    const theme=document.createElement('link');
+    theme.rel='stylesheet';theme.href=new URL('reports.css',studioURL);
+    root.replaceChildren(...styles,theme,panel);
     host.loadWeek=mountDeskReport(root,
       linked=>liveRows().filter(t=>!linked||caseOrders.some(o=>o.ticket_id===t.id)),
       id=>{selectedCase=id;location.hash='support'});

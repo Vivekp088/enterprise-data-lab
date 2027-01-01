@@ -8,7 +8,27 @@ module.exports=async function checkLab(browser){
   await p.goto(new URL('enterprise/',process.env.BI_URL||'http://127.0.0.1:8765/').href);
   await p.waitForSelector('#home .focus');
   assert.match(await p.innerText('#home'),/52 sensors/);
+  const go=async id=>{
+    if(await p.isVisible('#menu'))await p.click('#menu');
+    await p.click('nav a[href="#'+id+'"]');
+    await p.waitForSelector('#'+id+':visible');
+    await p.waitForSelector('nav a[href="#'+id+'"][aria-current]',{state:'attached'});
+    assert.equal(await p.locator('#menu').getAttribute('aria-expanded'),'false');
+  };
   await fits('overview');
+  await p.click('#menu');
+  await p.keyboard.press('Escape');
+  assert(await p.isHidden('#routes'));
+  for(const width of [320,390,768,1024,1440]){
+    await p.setViewportSize({width,height:800});
+    for(const id of ['sales','stock','finance','orders','support','reports','data','model','sql','profit','engineering','home']){
+      await go(id);
+      if(id==='reports')await p.getByRole('button',{name:'Supplier cases'}).waitFor();
+      if(id==='sql')await p.waitForSelector('#sqlResults td');
+      await fits(id+' at '+width);
+    }
+  }
+  await p.setViewportSize({width:320,height:740});
   await p.click('.profitCall a');
   await p.waitForSelector('#ribbons path');
   assert.equal(await p.locator('#ribbons rect').count(),16);
@@ -28,14 +48,14 @@ module.exports=async function checkLab(browser){
   await p.click('#profit a[data-query]');
   await p.waitForSelector('#sqlResults td');
   assert.equal(await p.locator('#sqlResults td').count(),64);
-  await p.click('nav a[href="#home"]');
+  await go('home');
   await p.click('#home .focus [data-case]');
   await p.click('.evidence summary');
   await p.click('.evidence [data-query]');
   await p.waitForSelector('#sqlResults td');
   assert.match(await p.innerText('#sqlResults'),/3500/);
   await p.selectOption('#examples','Model accuracy');
-  await p.click('nav a[href="#support"]');
+  await go('support');
   await p.click('.evidence summary');
   await p.click('[data-risk="160"]');
   await p.waitForSelector('#caseContext b');
@@ -54,24 +74,24 @@ module.exports=async function checkLab(browser){
   await p.click('[data-mode=sim]');
   assert.match(await p.innerText('#result'),/55 open/);
   await fits('simulation');
-  await p.click('nav a[href="#sql"]');
+  await go('sql');
   await p.waitForSelector('#sqlResults td');
   assert.match(await p.innerText('#sqlResults'),/0.1984/);
   await fits('sql');
   await p.setViewportSize({width:1366,height:820});
-  await p.click('nav a[href="#sales"]');
+  await go('sales');
   await p.click('[data-act=staff]');
-  await p.click('nav a[href="#finance"]');
+  await go('finance');
   await p.waitForSelector('#finance:visible');
   assert.match(await p.innerText('#finance'),/-\$720/);
-  await p.click('nav a[href="#reports"]');
+  await go('reports');
   await p.getByRole('button',{name:'Supplier cases'}).click();
   await p.getByRole('button',{name:'#160 →'}).click();
   await p.click('[data-po="4112"]');
   await p.click('#detail button:has-text("Purchasing")');
   await p.click('#feedback a');
   await p.click('[data-act=resolve]');
-  await p.click('nav a[href="#model"]');
+  await go('model');
   await p.waitForSelector('#model:visible');
   assert.match(await p.innerText('#result'),/54 open/);
   assert.deepEqual(errors,[]);
