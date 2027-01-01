@@ -23,3 +23,22 @@
 .reportbook.embedded .slicers #reset{background:#5045bf;color:white}
 .reportbook.embedded .imports #week{background:#f3f3ff;color:#4236a1}
 .reportbook.embedded .imports #week:hover{background:#e3e2ff}
+
+/* Standalone pipeline exercise */
+body.field{--base:#f5f6fb;--type:#19243a;--key:#4538ad;--rule:#e0e5ee;background:var(--base);color:var(--type);font:15px/1.55 system-ui,sans-serif}
+body.field header{background:white;border-bottom:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:4px 15px;padding:8px 4%}
+body.field header a,body.field header a:first-child{color:#4337a0;display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+body.field header a:first-child{color:var(--type);font-size:17px}
+body.field header a:hover{color:#352b8d;background:#efedff;border-radius:8px}
+body.field main{max-width:1160px;margin:auto}
+body.field main h1{font-size:clamp(28px,3.6vw,43px);letter-spacing:-.04em;line-height:1.17;margin:10px 0}
+body.field main small{font-size:12px;letter-spacing:.07em;color:#53627a}
+body.field section{border:1px solid var(--rule);border-radius:18px;box-shadow:0 12px 28px -20px #23325922}
+body.field h2{font-size:21px;letter-spacing:-.03em}
+body.field :is(button,select){font-size:14px;min-height:44px;border-radius:10px;border:1px solid #d6dcec;color:#3b3295;background:#f5f4ff}
+body.field button.primary{background:#5045bf;color:white}
+body.field button:hover{background:#4034ac;color:white}
+body.field output{background:#eeeffc;color:#2b2865;border-color:#dcdcf5;border-radius:12px}
+body.field main a{color:#4337a0}
+@media(max-width:560px){body.field header a:first-child{flex-basis:100%}body.field header{gap:2px 12px;font-size:13px}}
+
