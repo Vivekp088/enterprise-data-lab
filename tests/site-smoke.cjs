@@ -8,8 +8,13 @@ const pw = require("playwright"),
     args: process.env.TEST_BROWSER === "webkit" ? [] : ["--no-sandbox"],
   });
   try {
-    require("./enterprise.cjs");
-    await require("./model-browser.cjs")(b);
+    // The portfolio mirrors the browser suite alongside the integrated workspace.
+    if (__filename.endsWith("bi-site-smoke.cjs")) {
+      await require("./bi-model-browser.cjs")(b);
+    } else {
+      require("./enterprise.cjs");
+      await require("./model-browser.cjs")(b);
+    }
     {
       const assert = require("node:assert/strict");
       const p = await b.newPage({ viewport: { width: 320, height: 740 } });

@@ -158,6 +158,24 @@ module.exports=async function checkLab(browser){
   await p.click('#ml a[data-query]');
   await p.waitForSelector('#sqlResults td');
   assert.match(await p.innerText('#sqlResults'),/174/);
+  // A first-time visitor follows the guide, posts a credit and verifies payment.
+  await p.setViewportSize({width:390,height:844});
+  await p.reload();
+  await p.click('#openGuide');
+  await p.click('#guide [data-case="160"]');
+  await p.click('#desk [data-po="4112"]');
+  await p.click('#detail button:has-text("Purchasing")');
+  await p.click('#detail [data-sap="4112"]');
+  await p.click('#paperTrail [data-act=resolve]');
+  assert.match(await p.innerText('#paperTrail'),/20,000/);
+  await p.click('#paperTrail [data-act=pay]');
+  assert.match(await p.innerText('#journalRows'),/Supplier credit/);
+  assert.match(await p.innerText('#journalRows'),/Payment/);
+  await p.click('#sap [data-query]');
+  await p.waitForSelector('#sqlResults td');
+  assert.match(await p.innerText('#sqlResults'),/Supplier payable/);
+  await go('finance');
+  assert.match(await p.innerText('#finance'),/62,000/);
   assert.deepEqual(errors,[]);
   await p.close();
 };

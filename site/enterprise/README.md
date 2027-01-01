@@ -1,6 +1,10 @@
-# Enterprise Data Lab · Asteron Supply
+# Asteron Supply operations and analytics
 
-From the repository root run `python -m http.server 8765 --bind 127.0.0.1 --directory site`. Open [Enterprise Data Lab](http://127.0.0.1:8765/enterprise/) or the [original Service Desk dashboard](http://127.0.0.1:8765/). The static exercise works without a database service, MATLAB or Power BI.
+From the repository root run `python -m http.server 8765 --bind 127.0.0.1 --directory site`. Open [Asteron Supply](http://127.0.0.1:8765/enterprise/) or the [original Service Desk dashboard](http://127.0.0.1:8765/). The workspace works without a database service, MATLAB or Power BI.
+
+## Start with the guide
+
+Open **Guide** at the top of the workspace. On a phone, tap **Menu** to switch sections. Follow ticket #160 through order 4112 and check the $800 credit in **Invoice matching**. Under **Model comparison**, compare the training average, logistic regression, decision tree and 51-tree random forest. Only priority and queue are inputs. Scores help prioritize review. They cannot validate a payment.
 
 ## Follow a purchase order
 
