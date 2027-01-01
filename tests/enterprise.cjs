@@ -117,3 +117,24 @@ for(let y=0;y<4;y++)for(let h=-1;h<4;h++){
 }
 assert.equal(company.evaluate(Array.from({length:48},(_,i)=>10+2*i))[1].mae,0);
 console.log('20 department budget scopes, scenarios and profit backtests passed.');
+
+const journal=require('../site/enterprise/postings');
+for(const week of [s,Sim.create(),shift]){
+ const v=journal(week,ledger).totals;
+ assert.equal(v.cash,week.cash);
+ assert.equal(v.income,Sim.income(week).profit);
+ assert.equal(v.inventory,ledger.reduce((n,o,i)=>n+o.unit_usd*week.stock[i],0));
+ assert.equal(v.due,week.due.reduce((n,d)=>n+d,0));
+ assert.equal(v.variance,week===s?0:6700);
+}
+const engine=require('../site/enterprise/forest')(fit);
+for(const key of Object.keys(engine.models)){
+ const m=engine.measure(key,.25);
+ assert.equal(m.tp+m.fp+m.fn+m.tn,174);
+ assert.equal(engine.measure(key,0).recall,1);
+ assert(m.auc>=0&&m.auc<=1&&m.brier>=0&&m.brier<=1);
+ assert.equal(engine.models[key](source[0]),engine.models[key]({...source[0],hours:999,target:1}));
+ console.log(key,m.auc,m.brier,m.tp,m.fp,m.fn,m.tn);
+}
+assert.equal(engine.measure('base',.25).auc,.5);
+assert.equal(engine.models.tree(source[0]),engine.explain(source[0]).leaf.p);

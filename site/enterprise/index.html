@@ -13,10 +13,11 @@
 <a href="#sales"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H6L9 16H19L22 8H7M9 20H10M18 20H19"/></svg>Sales orders</a>
 <a href="#stock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7L12 2L21 7V17L12 22L3 17ZM3 7L12 12L21 7M12 12V22M7 5L16 10"/></svg>Inventory</a>
 <a href="#orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2H18V22L15 20L12 22L9 20L6 22ZM9 7H15M9 11H15M9 15H12"/></svg>Purchasing</a>
+<a href="#sap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3H19V21L15 18L12 21L9 18L5 21Z M8 8H16M8 12H14"/></svg>SAP lab</a>
 <a href="#finance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8L12 3L21 8ZM6 11V18M12 11V18M18 11V18M3 21H21"/></svg>Finance</a>
 <a href="#support"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V11A9 9 0 0121 11V17H17V12H21M3 12H7V17H3ZM20 17Q20 21 13 21"/></svg>Service desk</a>
 <small>Analysis</small><a href="#profit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4V20M21 4V20M3 7C11 7 13 17 21 17M3 16C11 16 13 6 21 6"/></svg>Profit explorer</a><a href="#reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3V21H22M8 16V12M13 16V6M18 16V9"/></svg>Service reports</a><small>Data lab</small><a href="#book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3H20V21H5ZM3 8H7M3 16H7M11 8L15 12L11 16"/></svg>Python notebook</a><a href="#sql"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6L2 12L8 18M16 6L22 12L16 18M14 3L10 21"/></svg>SQL studio</a>
-<a href="#model"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3V21H22M6 16L11 10L15 13L21 5M16 5H21V10"/></svg>Data science</a><small>Resources</small><a href="#data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6A8 3 0 1019.99 6A8 3 0 104 6M4 6V18A8 3 0 0020 18V6M4 12A8 3 0 0020 12"/></svg>Data library</a>
+<a href="#model"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3V21H22M6 16L11 10L15 13L21 5M16 5H21V10"/></svg>Data science</a><a href="#ml"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3V10M5 17V10H19V17M3 17H7V21H3ZM17 17H21V21H17Z"/></svg>ML comparison</a><small>Resources</small><a href="#data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6A8 3 0 1019.99 6A8 3 0 104 6M4 6V18A8 3 0 0020 18V6M4 12A8 3 0 0020 12"/></svg>Data library</a>
 <a href="#engineering"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H21V20H3ZM7 12L11 15L17 8"/></svg>Data checks</a></nav>
 <div class="person"><b>AS</b><div>Asteron Supply<span>Operations manager</span></div></div>
 </aside>
@@ -33,6 +34,7 @@
 <article><div class="between"><h3>Monthly results</h3><select id="seriesMetric" aria-label="Monthly results metric"><option value="6">Profit</option><option value="2">Revenue</option></select></div><div id="monthBars"></div><p id="monthDetail" aria-live="polite"></p></article>
 <article><small>Operating statement · USD</small><h3>From revenue to profit</h3><div id="bridge"></div><a class="more" href="#profit">Explore regional profit share →</a></article>
 </div>
+<article class="between"><div><small>Weekly simulation · SAP lab</small><h3>Why did the supplier bill two extra sensors?</h3></div><a class="more" href="#sap" data-sap="4112">Trace order 4112 →</a></article>
 <article><small>10 departments · 250 employees</small><h2>Where does overhead go?</h2><p>Select a team to see its budget and current work. Allocations use fixed percentages of recorded overhead. The plan assumes $75,000 per hub each month.</p>
 <div class="pair"><div id="teamBars"></div><div id="teamInfo" aria-live="polite"></div></div>
 <div class="files"><button id="budgetCSV">Department CSV ↓</button><a href="#sql" data-query="Department budget">Audit selection in SQL →</a><a href="#engineering">Data checks →</a></div></article>
@@ -109,7 +111,7 @@
 </section>
 <section id="model" hidden>
 <div class="heading"><div><small>Asteron Supply · Service intelligence · Jan–Jun 2026</small><h2>Data science lab</h2></div><a class="more" href="#home">Run the business →</a></div>
-<p class="introLab">Test models on 600 simulated support tickets, then run the company and see how your decisions change the backlog.</p><div id="caseContext"></div><div id="experiments" aria-label="Experiment" role="group">
+<p class="introLab">Test models on 600 simulated support tickets, then run the company and see how your decisions change the backlog.</p><a class="more" href="#ml">Compare deadline risk models →</a><div id="caseContext"></div><div id="experiments" aria-label="Experiment" role="group">
 <button data-mode="time">Resolution time</button>
 <button data-mode="risk">SLA risk</button>
 <button data-mode="sim">Backlog simulation</button></div>
@@ -153,10 +155,39 @@
 <article><h3>Historical sales</h3><p>Rebuild the database or check regional profit using the same monthly figures as Profit explorer.</p><div class="files"><a href="#profit">Profit explorer →</a><a href="history.py" download>Python loader ↓</a><a href="profit.dax" download>Power BI measures ↓</a><a href="regional.m" download>MATLAB check ↓</a></div></article>
 </section>
 
+<section id="sap" hidden>
+<small>Weekly simulation · SAP-style workflow</small>
+<h2>From purchase to payment</h2>
+<p>Match each invoice against the purchase order and the delivery record. Verify any difference with the right team before paying. Actions update the service desk, inventory and finance for this week.</p>
+<div id="sapTotals"></div>
+<article><label>Purchase order <select id="purchaseRef"></select></label><div id="paperTrail" aria-live="polite"></div></article>
+<article><div class="between"><h3>Accounting journal</h3><label>Show <select id="postingScope"><option value="order">Selected order</option><option value="all">All postings</option></select></label></div>
+<p id="trial"></p>
+<div class="plotScroll" tabindex="0" role="region" aria-label="Journal entries"><table><thead><tr><th>When</th><th>Reference</th><th>Event</th><th>Debit</th><th>Credit</th><th>USD</th></tr></thead><tbody id="journalRows"></tbody></table></div>
+<p>Materials management (MM) records deliveries. Financial accounting (FI) records the invoice and payment. The goods receipt and invoice receipt account (GR/IR) holds unmatched differences. Opening cash of $82,000 sits outside this journal.</p>
+<div class="files"><button id="journalFile">Export full journal ↓</button><a href="#sql" data-query="Journal audit">Audit entries in SQL →</a></div></article>
+<div id="costView"></div>
+<p>Training simulation only. No connection to SAP or real payments.</p>
+</section>
+<section id="ml" hidden>
+<small>Service desk · Machine learning</small>
+<h2>Which tickets need attention?</h2>
+<p>Choose a model and adjust the risk threshold. A lower threshold flags more tickets for review. Check how many missed deadlines you catch and how much extra work you create.</p>
+<div class="scopeBar"><label>Model<select id="mlModel"><option value="forest">Random forest</option><option value="tree">Decision tree</option><option selected value="logistic">Logistic regression</option><option value="base">Training average</option></select></label><label>Flag at or above <output id="mlValue" for="mlCut"></output><input type="range" min="0" max="100" step="5" value="25" id="mlCut"></label></div>
+<div id="mlTotals" aria-live="polite"></div>
+<div class="pair"><article id="decisions"></article><article id="sensitivity"></article></div>
+<article><h3>Compare models on the same tickets</h3>
+<div class="plotScroll" tabindex="0" role="region" aria-label="Performance on later tickets"><table><thead><tr><th>Model</th><th>ROC AUC</th><th>Brier score</th><th>Precision</th><th>Recall</th></tr></thead><tbody id="compareML"></tbody></table></div>
+<p>Higher ROC AUC means better ranking. A lower Brier score means smaller probability errors. These two scores stay fixed when the threshold changes.</p>
+<details><summary>Training and evaluation</summary><p>Of 600 simulated tickets, 371 resolved tickets opened from January through April supply the training data. We test on 174 resolved tickets opened in May and June. The 55 open cases have unknown outcomes and are excluded. Results may understate risk for unresolved work.</p><p>Only queue and priority are available to the models. The baseline gives every ticket the training late rate. The single tree splits on category indicators to depth four. The forest averages 51 trees trained on resampled tickets with random candidate splits and depth up to five. Both require ten observations per leaf. Use these results to explore tradeoffs. Tuning on this sample requires a fresh evaluation before deployment.</p></details>
+<div class="files"><button id="scoreFile">Export predictions ↓</button><a href="#sql" data-query="Compare models">Check scores in SQL →</a></div></article>
+<article><label>Apply to a supplier ticket <select id="intake"><option value="160">#160 · Invoice import</option><option value="109">#109 · Scanner</option><option value="123">#123 · Warehouse sync</option></select></label><div class="pair"><div id="riskCard"></div><div id="pathML"></div></div></article>
+</section>
+
 <footer>Enterprise Data Lab · Vivek Patel · Simulated transactions · No SAP connection</footer>
 </main>
 <dialog id="help"><h2>Analyze Asteron Supply</h2><p>Use Dashboard for historical results and pricing scenarios. Open Python notebook to work with the selected year and region. In Weekly simulation, you run a small distributor for five days. Start with a customer order or investigate an unexpected supplier charge. Open the evidence behind a decision to see the SQL, reporting or predictive model involved. Ship sales orders to collect payment, investigate three supplier discrepancies and settle invoices before Friday closes.</p><p>Start with the most urgent ticket. Check the documents, choose who should verify them and apply the correction. Each fix takes two working hours. Ending a day advances the clock to the next eight-hour shift. Compare the original documents under Purchasing with your current balance under Finance.</p><p>Each day brings three orders. Check Sales orders for staffing constraints, or add an extra shift. Payroll and overhead accrue at $480 per day. Unfinished work rolls forward. Friday’s report shows what shipped, what was paid and what is still at risk. Progress lasts until you reload or restart.</p><form method="dialog"><button class="go">Got it</button></form></dialog>
 <dialog id="confirm"><h2>Restart the week?</h2><p>All simulated transactions will be cleared.</p><form method="dialog"><button value="no">Cancel</button> <button value="yes" class="go">Restart week</button></form></dialog>
 <script src="../engine.js"></script><script src="../data.js"></script><script src="ledger.js"></script><script src="../visuals.js"></script><script src="../app.js"></script><script src="lab.js"></script>
-<script src="simulation.js"></script><script src="science.js"></script><script src="history.js"></script><script src="profit.js"></script><script src="company.js"></script><script src="studio.js"></script><script src="book.js"></script><script src="workspace.js"></script>
+<script src="simulation.js"></script><script src="science.js"></script><script src="history.js"></script><script src="profit.js"></script><script src="company.js"></script><script src="studio.js"></script><script src="book.js"></script><script src="postings.js"></script><script src="forest.js"></script><script src="operations.js"></script><script src="workspace.js"></script>
 </body></html>

@@ -91,6 +91,7 @@ function refresh(){
   el('finance').insertAdjacentHTML('beforeend',financialView());
   el('finance').insertAdjacentHTML('beforeend','<a class="more" href="#sql" data-query="Profit by client">Check gross profit by customer in SQL →</a>');
   orders();support();renderDesk();
+  if(location.hash==='#sap')Operations.sap();
   const m=ServiceDesk.metrics(liveRows());
   const within=liveRows().filter(t=>s.resolved.includes(t.id)&&t.hours<=t.target).length;
   if(done){
@@ -143,6 +144,9 @@ function navigate(event){
     if(a.hash==='#'+active.id){a.setAttribute('aria-current','page');if(menu.offsetWidth===0)a.scrollIntoView({block:'nearest',inline:'nearest'})}
     else a.removeAttribute('aria-current');
   }
+  if(active.id==='sap')Operations.sap();
+  else el('paperTrail').replaceChildren();
+  if(active.id==='ml')Operations.ml();
   if(active.id==='company')Company.draw();
   if(active.id==='book')Workbook.open();else Workbook.stop('Stopped.');
   if(active.id==='model'){
@@ -197,7 +201,7 @@ el('guide').onclick=()=>el('help').showModal();
 el('reset').onclick=()=>{el('confirm').returnValue='';el('confirm').showModal()};
 el('confirm').onclose=()=>{if(el('confirm').returnValue==='yes'){state=Sim.create();riskCase=null;selectedCase=160;selectedPO=null;el('scope').value='all';el('priority').value='all';refresh();location.hash='home';navigate()}};
 window.addEventListener('hashchange',navigate);
-Company.init();Profit.init();refresh();navigate();
+Operations.init();Company.init();Profit.init();refresh();navigate();
 
 function caseStatus(id){
   const t=tickets.find(t=>t.id===id), h=state.finished[id],left=t.target-Sim.elapsed(state);
@@ -228,6 +232,7 @@ function renderDesk(){
       <p><b>Invoice matching</b><br>${o.billed} billed − ${Math.min(o.ordered,o.received)} supported = ${o.billed-Math.min(o.ordered,o.received)} boxes to verify. At ${usd(o.unit_usd)} each, that puts ${usd(o.unsupported_usd)} in question.</p>
       <a href="#sql" data-query="Invoice audit">Check the invoice calculation →</a>
       <p><b>Deadline risk</b><br>The model uses the queue and priority at intake. It estimates ${percent(lab.risk(t))} late risk. The model cannot verify an invoice or authorize payment.</p>
+      <a href="#ml" data-intake="${id}">Compare models →</a>
       <a href="#model" data-risk="${id}">Test the risk estimate →</a>
       </details>
     </article></div>

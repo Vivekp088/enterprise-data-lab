@@ -56,7 +56,7 @@ module.exports=async function checkLab(browser){
   assert(await p.isHidden('#routes'));
   for(const width of [320,390,768,1024,1440]){
     await p.setViewportSize({width,height:800});
-    for(const id of ['company','book','sales','stock','finance','orders','support','reports','data','model','sql','profit','engineering','home']){
+    for(const id of ['company','book','sales','stock','finance','orders','support','reports','data','model','sql','profit','engineering','sap','ml','home']){
       await go(id);
       if(id==='reports')await p.getByRole('button',{name:'Supplier cases'}).waitFor();
       if(id==='sql')await p.waitForSelector('#sqlResults td');
@@ -129,6 +129,24 @@ module.exports=async function checkLab(browser){
   await go('model');
   await p.waitForSelector('#model:visible');
   assert.match(await p.innerText('#result'),/54 open/);
+  await go('sap');
+  await p.selectOption('#purchaseRef','4110');
+  await p.click('#paperTrail [data-review="Purchasing"]');
+  assert.match(await p.innerText('#reviewNote'),/physical receipt/);
+  await p.click('#paperTrail [data-review="Receiving"]');
+  await p.click('#paperTrail [data-act=resolve]');
+  await p.click('#paperTrail [data-act=pay]');
+  assert.match(await p.innerText('#paperTrail'),/Paid/);
+  assert.match(await p.innerText('#trial'),/reconcile to/);
+  await p.click('#paperTrail a[data-intake]');
+  await p.waitForSelector('#ml:visible');
+  assert.equal(await p.inputValue('#intake'),'123');
+  await p.selectOption('#mlModel','tree');
+  await p.locator('#mlCut').press('Home');
+  assert.match(await p.innerText('#mlTotals'),/100.0%/);
+  await p.click('#ml a[data-query]');
+  await p.waitForSelector('#sqlResults td');
+  assert.match(await p.innerText('#sqlResults'),/174/);
   assert.deepEqual(errors,[]);
   await p.close();
 };

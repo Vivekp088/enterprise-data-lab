@@ -84,7 +84,7 @@ const Sim = (() => {
       else {s.shift=0;note='Started day '+(++s.day)}
     }else return false;
     s.cash+=delta;
-    s.log.push({day:s.day,note,delta,balance:s.cash});
+    s.log.push({type,id,day:s.day,note,delta,balance:s.cash});
     return true;
   }
   return {capacity,income,elapsed,snapshot,create,act,demand,pending,locked,tasks};

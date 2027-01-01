@@ -72,3 +72,32 @@
  #routes.expanded{overscroll-behavior:contain}
 }
 
+
+/* Order and model workspaces */
+.erpFlow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0}
+.erpFlow>div{display:grid;gap:7px;padding:16px;background:linear-gradient(155deg,#f0efff,#f7f9ff);border-radius:16px;align-content:start}
+.erpFlow>div:last-child{background:linear-gradient(155deg,#ddf6ef,#f1f9fa)}
+.erpFlow strong{font-size:clamp(17px,2vw,24px);font-variant-numeric:tabular-nums}
+.erpFlow span{color:#43536c;font-size:14px}
+.okERP{color:#076451}
+#reviewNote:empty{display:none}
+#paperTrail .choices{display:flex;gap:10px;flex-wrap:wrap}
+#sap select,#ml select,#ml input{max-width:100%;min-height:44px}
+#ml .scopeBar label,#sap label,#ml article label{display:grid;gap:6px;min-width:0}
+#ml .scopeBar label{flex:1 1 235px}
+#mlCut{width:100%;accent-color:#5345c1}
+#compareML .chosen>*{background:#eeecff;color:#392699;font-weight:700}
+#ml .pair>*{min-width:0}
+#sap .plotScroll td{text-align:left}
+#sap .plotScroll td:last-child{text-align:right}
+#sap .plotScroll tbody tr:nth-child(odd){background:#f5f7fb}
+@media(max-width:1050px){.erpFlow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ #routes.expanded{max-height:72vh;overflow-y:auto}
+ #ml article,#sap article{padding:14px}
+ .erpFlow{gap:6px}
+ .erpFlow>div{padding:10px;font-size:14px}
+ .erpFlow small{letter-spacing:0}
+ #ml .pair,#sap .pair{grid-template-columns:minmax(0,1fr)}
+ #compareML th{white-space:normal;min-width:100px}
+}

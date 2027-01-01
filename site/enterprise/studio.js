@@ -109,6 +109,15 @@ el('predCSV').onclick=()=>{
 };
 
 const queries={
+ 'Journal audit':`SELECT account, SUM(dr) AS debit, SUM(cr) AS credit, SUM(dr-cr) AS net_debit
+FROM (SELECT debit AS account, usd AS dr, 0 AS cr FROM postings
+      UNION ALL SELECT credit, 0, usd FROM postings)
+GROUP BY account`,
+ 'Compare models':`SELECT COUNT(*) AS tickets,
+ AVG((logistic-late)*(logistic-late)) AS logistic_brier,
+ AVG((tree-late)*(tree-late)) AS tree_brier,
+ AVG((forest-late)*(forest-late)) AS forest_brier
+FROM risk_scores`,
  'Department budget':Company.departmentQuery(3,-1),
  'Regional profit':`SELECT CAST(substr(period,1,4) AS INTEGER)
  + (substr(period,6,2) >= '07') AS fiscal_year, region,
@@ -141,6 +150,7 @@ FROM tickets GROUP BY queue`
 };
 function sqlTables(){
   return {
+    postings:Operations.journalTable(),risk_scores:Operations.scores(),
     monthly:Profit.table,departmental:Company.budgets,
     tickets:[['id','queue','priority','status','hours','target','risk'],...liveRows().map(t=>[t.id,t.queue,t.priority,t.status,t.hours,t.target,lab.risk(t)])],
     suppliers:[['po','supplier','product','ticket','stock','due','ordered','received','billed','unit_usd','case_status'],...ledger.map((o,i)=>[o.order_id,o.supplier,o.product,o.ticket_id||null,state.stock[i],state.due[i],o.ordered,o.received,o.billed,o.unit_usd,!o.ticket_id?"Matched":state.resolved.includes(o.ticket_id)?"Resolved":"Open"])],

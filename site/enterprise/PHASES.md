@@ -38,3 +38,9 @@ The department table has 1,920 rows, one per fiscal month, hub and department. E
 In Python notebook, press Shift + Enter to execute an independent cell against the selected monthly series and team totals. Export to .ipynb before leaving. Skulpt supports a Python subset and runs on demand in a browser worker. Use the exported notebook for a standard Python kernel. Only execute code you trust.
 
 The pricing simulation holds mix, unit cost and overhead constant. The FY26 comparison uses the same month a year earlier and a straight line fitted to the previous 36 months. Each method makes 12 fixed-origin predictions. Compare dollar errors before adopting the more complex model.
+
+## SAP lab and deadline risk
+
+Start with order 4112. Verify the duplicate charge with Purchasing, apply the $800 credit and pay $20,000. For order 4110, Receiving confirms 30 additional boxes. Posting those boxes increases inventory and leaves the invoice amount unchanged. The read-only journal derives from the original documents and accepted weekly actions. It excludes opening cash, taxes and settlement timing. These are simulated processes without SAP APIs.
+
+The ML comparison evaluates queue and priority on the same resolved-ticket cohorts as Data science. The deterministic forest uses seed 160 and 51 bootstrap samples. The score export pairs predicted probabilities with known outcomes. The SQL examples audit model error and ledger movements. The supplier tickets illustrate intake scoring and never authorize payments. These synthetic results provide no evidence of effectiveness on real tickets.
