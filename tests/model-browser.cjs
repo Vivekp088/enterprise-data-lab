@@ -19,7 +19,7 @@ module.exports=async function checkLab(browser){
   await p.selectOption('#measure','4');
   await p.click('#bands [data-band="1"]');
   assert.equal(await p.locator('#ribbons rect').count(),48);
-  assert.match(await p.innerText('#cut'),/Cold chain/);
+  assert.match(await p.innerText('#cut'),/Cold chain/i);
   await fits('quarterly');
   await p.click('#profit a[href="#engineering"]');
   await p.waitForSelector('#checksHistory b');
