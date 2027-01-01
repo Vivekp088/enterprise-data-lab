@@ -33,8 +33,9 @@ const Profit=(()=>{
   const dim=j=>selected!==-1&&j!==selected;
   [...el('bands').children].forEach((b,i)=>b.setAttribute('aria-pressed',i-1===selected));
   let curves='',bars='',prev=[];
-  const step=cols.length===4?202:146,w=86,W=(cols.length-1)*step+w+16;
-  const text=(x,y,s,fill='#293453')=>`<text x="${x+w/2}" y="${y}" text-anchor="middle" font-size="13" font-weight="600" fill="${fill}">${s}</text>`;
+  const narrow=matchMedia("(max-width: 620px)").matches;
+  const step=narrow?96:cols.length===4?202:146,w=narrow?68:86,W=(cols.length-1)*step+w+16;
+  const text=(x,y,s,fill='#293453')=>`<text x="${x+w/2}" y="${y}" text-anchor="middle" font-size="${narrow?14:13}" font-weight="600" fill="${fill}">${s}</text>`;
   cols.forEach(({label,sum,bars:list},i)=>{
    const x=8+i*step,h=320*(share?1:sum/max);
    let y=373-h;
@@ -43,14 +44,14 @@ const Profit=(()=>{
     const z=y+h*s,a=x-step+w,b=(x+a)/2,c=colors[j];
     if(i){
      const [t,u]=prev[j];
-     curves+=`<path fill="${c}" opacity="${dim(j)?.045:selected===j?.52:.25}" d="M${a} ${t} C${b} ${t} ${b} ${y} ${x} ${y} V${z} C${b} ${z} ${b} ${u} ${a} ${u}Z"/>`;
+     curves+=`<path fill="${c}" opacity="${dim(j) ? .045 : selected===j ? .52 : .25}" d="M${a} ${t} C${b} ${t} ${b} ${y} ${x} ${y} V${z} C${b} ${z} ${b} ${u} ${a} ${u}Z"/>`;
     }
     prev[j]=[y,z];
-    bars+=`<g data-band="${j}" opacity="${dim(j)?.32:1}"><title>${label} · #${r+1} ${name} · ${value(v)} · ${pct(s)}</title><rect x="${x}" y="${y+1}" rx="4" width="${w}" height="${z-y-2}" fill="${c}"/>${text(x,(y+z)/2+4,share?pct(s):compact(v),'white')}</g>`;
+    bars+=`<g data-band="${j}" opacity="${dim(j) ? .32 : 1}"><title>${label} · #${r+1} ${name} · ${value(v)} · ${pct(s)}</title><rect x="${x}" y="${y+1}" rx="4" width="${w}" height="${z-y-2}" fill="${c}"/>${text(x,(y+z)/2+4,share?pct(s):compact(v),'white')}</g>`;
     y=z;
    });
   });
-  el('ribbons').innerHTML=`<svg role="img" aria-label="Ranked distribution by period. Exact values follow the chart." viewBox="0 0 ${W} 380" style="min-width:${W*.8}px">${curves+bars}</svg>`;
+  el('ribbons').innerHTML=`<svg role="img" aria-label="Ranked distribution by period. Exact values follow the chart." viewBox="0 0 ${W} 380" style="min-width:${W*(narrow ? .83 : .8)}px">${curves+bars}</svg>`;
   el('exact').innerHTML=`<thead><tr><th>Period</th>${names.map(n=>'<th>'+n+'</th>').join('')}<th>Total</th></tr></thead><tbody>${cols.map(c=>`<tr><th>${c.label}</th>${names.map((n,j)=>'<td>'+value(c.bars.find(b=>b.j===j).v)+'</td>').join('')}<td>${value(c.sum)}</td></tr>`).join('')}</tbody>`;
   const group=last.bars.find(b=>b.j===chosen).group;
   const [rev,cost,ship,oh,profit]=[5,6,7,8,9].map(i=>group.reduce((s,r)=>s+r[i],0));
@@ -64,6 +65,7 @@ const Profit=(()=>{
  }
  function init(){
   legend();
+  matchMedia('(max-width: 620px)').addEventListener('change',()=>{if(!el('profit').hidden)render()});
   const chart=el('ribbons');
   const updateHint=()=>document.querySelector('.scrollHint').hidden=chart.scrollWidth<=chart.clientWidth+1;
   new ResizeObserver(updateHint).observe(chart);

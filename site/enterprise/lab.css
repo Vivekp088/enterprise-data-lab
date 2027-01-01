@@ -346,8 +346,8 @@ summary{cursor:pointer;font-weight:600;color:#4135aa;padding:12px 0;min-height:4
 @media(max-width:860px){
  aside{display:block;position:sticky;top:0;z-index:5;padding:0 4%;overflow:visible;box-shadow:0 2px 12px #23325c08}
  .mast{height:56px}
- .brand{font-size:16px;letter-spacing:-.5px}
- #menu{display:block;padding:6px 12px;font-weight:600;color:#4236aa;background:#f3f2ff}
+ .brand{font-size:16px;letter-spacing:-.5px;width:auto}
+ #menu{flex:none;white-space:nowrap;display:block;padding:6px 10px;font-weight:600;color:#4236aa;background:#f3f2ff}
  #menu:after{content:' ↓'}
  #menu[aria-expanded=true]:after{content:' ×'}
  #routes{display:none}
@@ -386,6 +386,18 @@ summary{cursor:pointer;font-weight:600;color:#4135aa;padding:12px 0;min-height:4
  #home .heading h1{font-size:22px}
  header button{font-size:12px}
  .strip b{font-size:18px}
- .rfilters{grid-template-columns:minmax(0,1fr)}
+
 }
 
+
+@media(max-width:360px){
+ #routes a{gap:4px;padding:6px 3px;font-size:12px}
+ .rfilters{grid-template-columns:minmax(0,1fr)}
+ .brand{font-size:15px;gap:6px}
+ .cash{font-size:21px}
+}
+@media(max-width:620px){
+ #bands{gap:5px;margin:12px 0}
+ #bands button{padding:6px 8px;font-size:13px}
+ #profit article:first-of-type{padding:14px}
+}

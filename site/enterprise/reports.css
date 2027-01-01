@@ -19,3 +19,7 @@
 .reportbook.embedded .filters button{flex:auto}
 .reportbook.embedded .report-page{padding:10px}
 }
+
+.reportbook.embedded .slicers #reset{background:#5045bf;color:white}
+.reportbook.embedded .imports #week{background:#f3f3ff;color:#4236a1}
+.reportbook.embedded .imports #week:hover{background:#e3e2ff}
