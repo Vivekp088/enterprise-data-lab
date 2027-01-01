@@ -39,7 +39,7 @@ The historical model, downloadable Power BI project and source files always use 
 
 ## Data science and decisions
 
-Data science opens first. Compare held-out MAE, RMSE, R² and mean residual for four regressors. The ridge penalty is 2. Logistic regression estimates the probability of exceeding the service target, with a penalty of 1. Both use queue and priority with Identity and P3 as references. Neither penalizes the intercept. Rerun the NumPy audit in operations.ipynb and the evaluation.sql query for an independent comparison. Exports reflect the chosen test queue. Repeated selection on the test set makes comparisons exploratory.
+Overview opens first. Start with the supplier discrepancy, then expand How do we know? in the case for the SQL and risk model. Data science remains available under Analysis. Compare held-out MAE, RMSE, R² and mean residual for four regressors. The ridge penalty is 2. Logistic regression estimates the probability of exceeding the service target, with a penalty of 1. Both use queue and priority with Identity and P3 as references. Neither penalizes the intercept. Rerun the NumPy audit in operations.ipynb and the evaluation.sql query for an independent comparison. Exports reflect the chosen test queue. Repeated selection on the test set makes comparisons exploratory.
 
 The backlog simulation independently resamples historical resolution hours within each open ticket’s queue and priority, for 2,000 trials seeded with 173. It ignores elapsed ticket age. Adjusting the target is hypothetical. SQL studio runs the existing SQLite WebAssembly distribution in a disposable worker. Queries read the current records, shipment costs, supplier balances and frozen model scores. Results are capped at 100 rows.
 

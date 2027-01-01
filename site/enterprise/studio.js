@@ -114,6 +114,12 @@ const queries={
        round(avg(abs(actual-ridge)),3) AS ridge_mae,
        round(avg((late-risk)*(late-risk)),4) AS brier
 FROM predictions GROUP BY queue ORDER BY ridge_mae DESC`,
+  'Invoice audit':`SELECT po, supplier, ticket, billed,
+       min(ordered, received) AS supported,
+       max(0, billed-min(ordered, received))*unit_usd AS original_gap,
+       due AS still_due, case_status
+FROM suppliers
+ORDER BY original_gap DESC`,
   'Supplier risk':`SELECT t.id, t.priority, t.status, t.hours,
        round(100*t.risk,1) AS intake_risk_pct,
        o.supplier, o.due, o.stock
@@ -130,7 +136,7 @@ FROM tickets GROUP BY queue`
 function sqlTables(){
   return {
     tickets:[['id','queue','priority','status','hours','target','risk'],...liveRows().map(t=>[t.id,t.queue,t.priority,t.status,t.hours,t.target,lab.risk(t)])],
-    suppliers:[['po','supplier','product','ticket','stock','due'],...ledger.map((o,i)=>[o.order_id,o.supplier,o.product,o.ticket_id||null,state.stock[i],state.due[i]])],
+    suppliers:[['po','supplier','product','ticket','stock','due','ordered','received','billed','unit_usd','case_status'],...ledger.map((o,i)=>[o.order_id,o.supplier,o.product,o.ticket_id||null,state.stock[i],state.due[i],o.ordered,o.received,o.billed,o.unit_usd,!o.ticket_id?"Matched":state.resolved.includes(o.ticket_id)?"Resolved":"Open"])],
     predictions:[['id','queue','actual','linear','ridge','late','risk'],...lab.test.map(t=>[t.id,t.queue,t.hours,lab.models.line(t),lab.models.ridge(t),+(t.hours>t.target),lab.risk(t)])],
     shipments:[['id','client','day','revenue','cost'],...state.sales.map(o=>[o.id,o.client,o.shipped,o.amount,o.units*ledger[o.sku].unit_usd])]
   };
@@ -162,7 +168,7 @@ function runQuery(){
 }
 const studioURL=document.currentScript.src;
 for(const name of Object.keys(queries))el('examples').add(new Option(name,name));
-el('examples').onchange=()=>{el('sqlEditor').value=queries[el('examples').value];runQuery()};
+el('examples').onchange=()=>{el('auditContext').replaceChildren();el('sqlEditor').value=queries[el('examples').value];runQuery()};
 el('sqlEditor').value=queries['Model accuracy'];
 el('runSQL').onclick=runQuery;
 function financialView(){

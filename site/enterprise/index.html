@@ -9,14 +9,14 @@
 <a class="skip" href="#content">Skip to workspace</a>
 <aside>
 <div class="brand"><span class="logo" aria-hidden="true"></span>Enterprise Data Lab</div>
-<nav aria-label="Workspace"><a href="#model"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3V21H22M6 16L11 10L15 13L21 5M16 5H21V10"/></svg>Data science</a><small>Operations</small><a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z"/></svg>Overview</a>
+<nav aria-label="Workspace"><small>Operations</small><a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z"/></svg>Overview</a>
 <a href="#sales"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H6L9 16H19L22 8H7M9 20H10M18 20H19"/></svg>Sales orders</a>
 <a href="#stock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7L12 2L21 7V17L12 22L3 17ZM3 7L12 12L21 7M12 12V22M7 5L16 10"/></svg>Inventory</a>
 <a href="#orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2H18V22L15 20L12 22L9 20L6 22ZM9 7H15M9 11H15M9 15H12"/></svg>Purchasing</a>
 <a href="#finance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8L12 3L21 8ZM6 11V18M12 11V18M18 11V18M3 21H21"/></svg>Finance</a>
 <a href="#support"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V11A9 9 0 0121 11V17H17V12H21M3 12H7V17H3ZM20 17Q20 21 13 21"/></svg>Service desk</a>
 <small>Analysis</small><a href="#sql"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6L2 12L8 18M16 6L22 12L16 18M14 3L10 21"/></svg>SQL studio</a><a href="#reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3V21H22M8 16V12M13 16V6M18 16V9"/></svg>Service reports</a>
-<a href="#data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6A8 3 0 1019.99 6A8 3 0 104 6M4 6V18A8 3 0 0020 18V6M4 12A8 3 0 0020 12"/></svg>Data library</a>
+<a href="#model"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3V21H22M6 16L11 10L15 13L21 5M16 5H21V10"/></svg>Data science</a><a href="#data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6A8 3 0 1019.99 6A8 3 0 104 6M4 6V18A8 3 0 0020 18V6M4 12A8 3 0 0020 12"/></svg>Data library</a>
 </nav>
 <div class="person"><b>AS</b><div>Asteron Supply<span>Operations manager</span></div></div>
 </aside>
@@ -50,7 +50,7 @@
 <p id="reportIntro"></p><div id="report"></div></section>
 <section id="model" hidden>
 <div class="heading"><div><small>Asteron Supply · Service intelligence · Jan–Jun 2026</small><h2>Data science lab</h2></div><a class="more" href="#home">Run the business →</a></div>
-<p class="introLab">Test models on 600 simulated support tickets, then run the company and see how your decisions change the backlog.</p><div id="experiments" aria-label="Experiment" role="group">
+<p class="introLab">Test models on 600 simulated support tickets, then run the company and see how your decisions change the backlog.</p><div id="caseContext"></div><div id="experiments" aria-label="Experiment" role="group">
 <button data-mode="time">Resolution time</button>
 <button data-mode="risk">SLA risk</button>
 <button data-mode="sim">Backlog simulation</button></div>
@@ -72,7 +72,7 @@
 </section>
 <section id="sql" hidden><small>Data engineering · SQLite</small><h2>SQL studio</h2>
 <p>Run a read-only query against this week’s records or audit model accuracy on the historical test set. Each run rebuilds four tables locally.</p>
-<div class="lineage"><div><b>01 · Ingest</b>600 synthetic tickets</div><div><b>02 · Validate</b>Unique IDs, targets &amp; hours</div><div><b>03 · Fit</b>371 training · 174 test</div><div><b>04 · Join</b>3 supplier cases · 6 invoices</div></div>
+<div id="auditContext"></div><div class="lineage"><div><b>01 · Ingest</b>600 synthetic tickets</div><div><b>02 · Validate</b>Unique IDs, targets &amp; hours</div><div><b>03 · Fit</b>371 training · 174 test</div><div><b>04 · Join</b>3 supplier cases · 6 invoices</div></div>
 <article><div class="between"><label>Example <select id="examples"></select></label><button class="go" id="runSQL">Run query</button></div>
 <p id="schema" style="white-space:pre-line;overflow-wrap:anywhere"></p>
 <textarea aria-label="SQL query" spellcheck="false" id="sqlEditor" maxlength="4000"></textarea>
@@ -95,7 +95,7 @@
 
 <footer>Enterprise Data Lab · Vivek Patel · Training workspace · No actual payments or SAP connection</footer>
 </main>
-<dialog id="help"><h2>Analyze Asteron Supply</h2><p>Compare models in Data science, query the records in SQL studio or open Overview to manage a small distributor with $82,000 in cash. Ship sales orders to collect payment, investigate three supplier discrepancies and settle invoices before Friday closes.</p><p>Start with the most urgent ticket. Check the documents, choose who should verify them and apply the correction. Each fix takes two working hours. Ending a day advances the clock to the next eight-hour shift. Compare the original documents under Purchasing with your current balance under Finance.</p><p>Each day brings three orders. Check Sales orders for staffing constraints, or add an extra shift. Payroll and overhead accrue at $480 per day. Unfinished work rolls forward. Friday’s report shows what shipped, what was paid and what is still at risk. Progress lasts until you reload or restart.</p><form method="dialog"><button class="go">Got it</button></form></dialog>
+<dialog id="help"><h2>Analyze Asteron Supply</h2><p>You run a small distributor for five days. Start with a customer order or investigate an unexpected supplier charge. Open the evidence behind a decision to see the SQL, reporting or predictive model involved. Ship sales orders to collect payment, investigate three supplier discrepancies and settle invoices before Friday closes.</p><p>Start with the most urgent ticket. Check the documents, choose who should verify them and apply the correction. Each fix takes two working hours. Ending a day advances the clock to the next eight-hour shift. Compare the original documents under Purchasing with your current balance under Finance.</p><p>Each day brings three orders. Check Sales orders for staffing constraints, or add an extra shift. Payroll and overhead accrue at $480 per day. Unfinished work rolls forward. Friday’s report shows what shipped, what was paid and what is still at risk. Progress lasts until you reload or restart.</p><form method="dialog"><button class="go">Got it</button></form></dialog>
 <dialog id="confirm"><h2>Restart the week?</h2><p>All simulated transactions will be cleared.</p><form method="dialog"><button value="no">Cancel</button> <button value="yes" class="go">Restart week</button></form></dialog>
 <script src="../engine.js"></script><script src="../data.js"></script><script src="ledger.js"></script><script src="../visuals.js"></script><script src="../app.js"></script><script src="lab.js"></script>
 <script src="simulation.js"></script><script src="science.js"></script><script src="studio.js"></script><script src="workspace.js"></script>
