@@ -23,7 +23,7 @@ function inspect(o) {
     <dl>${field('Ordered','ordered','committed_usd')}${field('Received','received','recorded_usd')}${field('Invoiced','billed','invoice_usd')}</dl>
     <p class="tip ${o.unsupported_usd?'':'good'}">${o.unsupported_usd?o.unsupported_usd/o.unit_usd+' boxes need verification. '+usd(o.unsupported_usd)+' exceeds the matched amount.':'All billed boxes match the order and receipt.'}</p>
     ${ticket?'<p><a href="#support" data-case="'+ticket.id+'">Service desk</a> · Related ticket #'+ticket.id+' · '+ticket.queue+' · '+ticket.priority+' · '+ticket.status+'. See the case for current evidence.</p>':''}
-    <a class="more" href="#sap" data-sap="${o.order_id}">Track this invoice in SAP lab →</a>
+    <a class="more" href="#sap" data-sap="${o.order_id}">Track this invoice →</a>
     <h3>${ticket&&state.verified.includes(ticket.id)?'Verified by '+o.next_review:'Who verifies the original documents?'}</h3><div class="choices"></div><p id="feedback" role="status"></p>`;
   if(ticket&&state.verified.includes(ticket.id)){
     el('feedback').innerHTML=caseLink(ticket.id,ticket.hours===null?'Continue ticket #'+ticket.id:'Review resolved ticket #'+ticket.id);

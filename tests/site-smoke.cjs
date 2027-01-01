@@ -113,7 +113,7 @@ const pw = require("playwright"),
       assert.match(await p.innerText("#errors"), /1 used the fallback/);
       assert.equal(await p.locator("#groups tr").count(), 2);
       await p.click("#restore");
-      assert.match(await p.innerText("#source"), /600 synthetic/);
+      assert.match(await p.innerText("#source"), /Service desk · 600 tickets/);
       assert.equal(await p.innerText("#score"), previous);
       await p.selectOption("#dimension", "month");
       assert.equal(await p.locator("#groups tr").count(), 6);

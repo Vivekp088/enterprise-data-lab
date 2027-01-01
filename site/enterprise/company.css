@@ -101,3 +101,27 @@
  #ml .pair,#sap .pair{grid-template-columns:minmax(0,1fr)}
  #compareML th{white-space:normal;min-width:100px}
 }
+
+/* Reading and navigation */
+#guide article{max-width:850px}
+#guide ol{list-style:none;padding:0;counter-reset:step}
+#guide li{position:relative;padding:12px 0 16px 48px;line-height:1.6;color:#3f5069}
+#guide li+li{border-top:1px solid #e4e9f2}
+#guide li:before{counter-increment:step;content:counter(step);position:absolute;left:0;top:17px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#edebff;color:#4033a4;font-weight:700}
+#guide li>a{display:flex;align-items:center;min-height:44px;font-size:17px;font-weight:650;color:#4033a4;text-decoration:none}
+#guide li>a:after{content:"→";margin-left:8px}
+#guide li>a:hover{text-decoration:underline}
+#guide summary{padding:12px 0;font-weight:650;cursor:pointer}
+#guide .files{margin-top:18px}
+#openGuide{font-weight:650;color:#41349c;min-height:44px;padding-inline:10px}
+footer{gap:12px;flex-wrap:wrap}
+footer a{color:#405076;padding-block:10px}
+footer span{margin-left:auto}
+@media(max-width:540px){
+ #guide article{padding:16px}
+ #guide li{padding-left:36px}
+ #guide li:before{height:26px;width:26px;top:21px}
+ #guide li>a{font-size:16px}
+ header>div:first-child{min-width:0;flex:1}
+ #area{font-size:13px;overflow-wrap:anywhere}
+}

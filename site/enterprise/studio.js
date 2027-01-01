@@ -75,7 +75,7 @@ function simView(open){
   const q=ServiceDesk.groups(open,'queue');
   return `<p class="briefLab">How many of the ${open.length} open tickets might miss target? Resample resolution hours from past tickets of the same queue and priority.</p>
   <div class="pair">
-  ${pane('Simulated late tickets',histogram(events,events[0],1,events.at(-1)-events[0]+1),'Each bar counts simulated weeks by number of missed deadlines. Same seed on every run.')}
+  ${pane('Expected late tickets',histogram(events,events[0],1,events.at(-1)-events[0]+1),'Each bar shows how often a given number of tickets ran late across 2,000 possible outcomes.')}
   ${pane('Open workload',bars(q.map(g=>[g.name,g.tickets])),'Resolving a supplier case removes it from the next run. No changes are made to the original CSV.')}
   </div>
   ${stats([['Median misses',sim.median,'2,000 trials'],['Middle 90%',sim.low+'–'+sim.high,'5th–95th percentiles'],['Average misses',fmt(sim.avg,1),'With adjustment'],['Original targets',fmt(base.avg,1),'Average misses']])}
@@ -93,7 +93,7 @@ function model(){
   el('adjust').max=sim?12:100;el('adjust').value=sim?extra:threshold;
   el('result').innerHTML=time?timeView(rows):sim?simView(open):riskView(rows);
   const predict=lab.models[el('method').value];
-  el('forecast').innerHTML='<article><div class="between"><h3>Supplier cases · this week</h3>'+link('support','Open service desk')+'</div><p>All queues · Estimates at intake. Simulated fixes take two working hours each.</p>'+caseOrders.map(o=>{
+  el('forecast').innerHTML='<article><div class="between"><h3>Supplier cases · this week</h3>'+link('support','Open service desk')+'</div><p>All queues · Estimates at intake. Each correction takes two working hours.</p>'+caseOrders.map(o=>{
     const t=liveRows().find(t=>t.id===o.ticket_id);
     return entry('#'+t.id+' · '+t.queue,fmt(predict(t),1)+'h estimated · '+percent(lab.risk(t))+' late risk · '+caseStatus(t.id),caseLink(t.id,'Investigate'));
   }).join('')+'</article>';
@@ -213,7 +213,7 @@ function explainRisk(){
   const peers=lab.peers(t),p=lab.risk(t);
   const drivers=lab.names.map((name,i)=>[name,lab.logit[i]]).filter(([name])=>name===t.priority||name===t.queue);
   el('explanation').innerHTML=stats([['Miss risk',percent(p),p>=threshold/100?'Flag for review':'Below cutoff'],['Ridge estimate',fmt(lab.models.ridge(t),1)+'h',t.target+'h target'],['Comparable cases',peers.length,'Training sample'],['Observed late',percent(peers.filter(v=>v>t.target).length/peers.length),'Same queue and priority']])+
-    '<p>Logistic model · Start at '+fmt(lab.logit[0])+' log odds for Identity / P3. '+(drivers.length?drivers.map(([name,b])=>name+' contributes '+(b>0?'+':'')+fmt(b)+'.').join(' '):'Both inputs are at the reference level.')+' These are associations in synthetic data, not causal effects.</p>';
+    '<p>Logistic model · Start at '+fmt(lab.logit[0])+' log odds for Identity / P3. '+(drivers.length?drivers.map(([name,b])=>name+' contributes '+(b>0?'+':'')+fmt(b)+'.').join(' '):'Both inputs are at the reference level.')+' These are associations in the ticket history, not causal effects.</p>';
 }
 el('hypPriority').onchange=el('hypQueue').onchange=explainRisk;
 function staffing(){

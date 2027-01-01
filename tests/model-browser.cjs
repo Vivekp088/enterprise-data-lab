@@ -51,6 +51,17 @@ module.exports=async function checkLab(browser){
     assert.equal(await p.locator('#menu').getAttribute('aria-expanded'),'false');
   };
   await fits('overview');
+  await p.click('#openGuide');
+  await p.waitForSelector('#guide:visible');
+  await fits('Guide on phone');
+  await p.click('#guide [data-sap="4112"]');
+  await p.waitForSelector('#sap:visible');
+  assert.equal(await p.inputValue('#purchaseRef'),'4112');
+  await p.click('#openGuide');
+  await p.click('#guide [data-intake="160"]');
+  await p.waitForSelector('#ml:visible');
+  assert.equal(await p.inputValue('#intake'),'160');
+  await go('company');
   await p.click('#menu');
   await p.keyboard.press('Escape');
   assert(await p.isHidden('#routes'));

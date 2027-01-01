@@ -71,7 +71,7 @@ const Company=(()=>{
   const [weight,route,metric]=drivers[name];
   el('teamInfo').innerHTML=`<small>${name} · ${n} employees company-wide</small><h3>${dollars(Math.abs(cost-budget))} ${cost>budget?'over':'under'} budget</h3>
    <p>${dollars(cost)} allocated from ${weight}% of overhead against a ${dollars(budget)} plan. This is a planning assumption, not a measured team expense.</p>
-   <div class="weekKpi"><small>Current simulation · All regions</small><b>${week()[names.indexOf(name)]}</b>${metric}</div>
+   <div class="weekKpi"><small>This week · All regions</small><b>${week()[names.indexOf(name)]}</b>${metric}</div>
    <a class="more" href="#${route}">Open ${el('routes').querySelector('a[href="#'+route+'"]').textContent} →</a>`;
   for(const b of el('teamBars').children)b.setAttribute('aria-pressed',b.dataset.team===dept);
  }
@@ -80,7 +80,7 @@ const Company=(()=>{
   const changes=inputs.map(e=>{e.nextElementSibling.textContent=e.value+'%';return +e.value});
   const a=data.year,profit=plan(a,...changes),delta=profit-a[6];
   el('estimate').innerHTML=`<small>Projected operating profit</small><b>${dollars(profit)}</b>${delta>0?'+':''}${dollars(delta)} vs. recorded profit`;
-  brief=`Asteron Supply — ${data.label} (simulation)
+  brief=`Asteron Supply — ${data.label} · Planning review
 Revenue ${dollars(a[2])} | Operating profit ${dollars(a[6])} | Margin ${pc(a[6]/a[2])}
 Largest allocation: ${data.departments[0][0]} at ${dollars(data.departments[0][1])}.
 Total overhead ${dollars(a[5])} against ${dollars(sum(data.departments,2))} planned.

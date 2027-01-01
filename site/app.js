@@ -22,7 +22,7 @@ function detail(){const f=$("detail").value;const rows=current.filter(x=>f==="al
   }
   $("detailrows").append(tr);
 }$("detailcount").textContent=rows.length?String(page*n+1)+"–"+Math.min(rows.length,(page+1)*n)+" of "+rows.length:"0 tickets";$("prev").disabled=page===0;$("next").disabled=(page+1)*n>=rows.length;}
-function restore(){supplierOnly=false;epoch++;data=E.parse(SERVICE_DESK_CSV);$("file").value="";$("origin").textContent="Synthetic benchmark";setOptions();$("detail").value="all";render();msg("Loaded "+data.length+" synthetic benchmark tickets.");}
+function restore(){supplierOnly=false;epoch++;data=E.parse(SERVICE_DESK_CSV);$("file").value="";$("origin").textContent="Service desk · 600 tickets";setOptions();$("detail").value="all";render();msg("Loaded "+data.length+" original tickets.");}
 for(const k of ["queue","priority","month"])$(k).addEventListener("change",render);$("reset").addEventListener("click",()=>{for(const k of ["queue","priority","month"])$(k).value="all";$("detail").value="all";render();});$("restore").addEventListener("click",restore);$("detail").addEventListener("change",()=>{page=0;detail();});$("prev").addEventListener("click",()=>{page--;detail();});$("next").addEventListener("click",()=>{page++;detail();});
 $("file").addEventListener("change",async()=>{const f=$("file").files[0];if(!f)return;const e=++epoch;try{if(f.size>2*1024*1024)throw Error("CSV limit: 2 MiB");const rows=E.parse(await f.text());if(e!==epoch)return;supplierOnly=false;data=rows;$("origin").textContent="Local import / provenance unverified";setOptions();$("detail").value="all";render();msg("Imported "+data.length+" tickets locally.");}catch(err){if(e!==epoch)return;msg("Import rejected: "+err.message+". Previous dataset retained.",true);}});
 $("export").addEventListener("click",()=>{const u=URL.createObjectURL(new Blob([E.csv(current)],{type:"text/csv"}));const a=el("a");a.href=u;a.download="filtered-tickets.csv";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);});for(const b of root.querySelectorAll("[data-page]"))b.addEventListener("click",()=>showPage(b.dataset.page));$("factor").addEventListener("input",whatif);restore();
@@ -56,7 +56,7 @@ $("export").addEventListener("click",()=>{const u=URL.createObjectURL(new Blob([
  });
 })();
 
-{const name=new URLSearchParams(location.search).get("sample");if(!weekRows&&name&&Object.hasOwn(AnalyticsSamples.sizes,name)){epoch++;data=E.parse(AnalyticsSamples.get(name));$("origin").textContent="Synthetic "+name+" dataset";setOptions();$("detail").value="all";render();msg("Loaded "+data.length+" synthetic tickets.");}}
+{const name=new URLSearchParams(location.search).get("sample");if(!weekRows&&name&&Object.hasOwn(AnalyticsSamples.sizes,name)){epoch++;data=E.parse(AnalyticsSamples.get(name));$("origin").textContent="Service desk · "+name+" dataset";setOptions();$("detail").value="all";render();msg("Loaded "+data.length+" tickets.");}}
 
 function updateGoal(){
  const m=E.metrics(current), percent=Number($("goal-rate").value)

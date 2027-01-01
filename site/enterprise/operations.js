@@ -23,7 +23,7 @@ const Operations=(()=>{
   el('purchaseRef').value=String(selected);
   const stage=(n,title,detail,amt)=>`<div><small>${n}</small><b>${title}</b><span>${detail}</span><strong>${usd(amt)}</strong></div>`;
   let decision=paid?'Payment posted. The invoice has no remaining balance.':locked?Sim.tasks[id][verified?2:1]:s.cash<s.due[i]?'Ship customer orders to collect more cash.':'The invoice matches the approved and received quantities.';
-  if(s.closed)decision='The week is closed. You can inspect documents or restart the simulation.';
+  if(s.closed)decision='The week is closed. You can inspect documents or restart the week.';
   const control=s.closed||paid?'':locked?verified?action('resolve',id,id===123?'Post missing receipt · 2h':'Apply supplier credit · 2h'):
     `<div class="choices">${['Receiving','Purchasing'].map(name=>`<button data-review="${name}">Verify with ${name}</button>`).join('')}</div>`:
     s.cash<s.due[i]?link('sales','Ship orders'):action('pay',selected,'Pay '+usd(s.due[i]));
@@ -40,7 +40,7 @@ const Operations=(()=>{
   const rows=journal.filter(r=>all||r[1]===selected);
   el('journalRows').innerHTML=rows.map(([day,ref,event,dr,cr,amount])=>`<tr><td>${day?'Day '+day:'Opening'}</td><td>${ref}</td><td>${event}</td><td>${dr}</td><td>${cr}</td><td>${usd(amount)}</td></tr>`).join('');
   const matches=v.cash===s.cash&&v.due===total(s.due)&&v.inventory===total(ledger,(o)=>o.unit_usd*s.stock[ledger.indexOf(o)])&&v.income===Sim.income(s).profit;
-  el('trial').textContent=matches?'Cash, payables, stock value and operating profit reconcile to the weekly simulation.':'Reconciliation failed. Check the company journal before acting.';
+  el('trial').textContent=matches?'Cash, payables, stock value and operating profit reconcile to the weekly ledger.':'Reconciliation failed. Check the company journal before acting.';
   const income=Sim.income(s);
   el('costView').innerHTML=`<div class="pair"><article><small>SD · Sales and distribution</small><h3>${s.sales.length} orders shipped</h3><p>${usd(income.revenue)} collected · ${usd(income.cost)} cost of goods sold. Each shipment posts a goods issue and cash sale.</p>${link('sales','Open sales orders')}</article>
   <article><small>CO · Cost control</small><h3>${usd(v.income)} operating profit</h3><p>${usd(income.gross)} gross profit less ${usd(income.fixed)} accrued costs and ${usd(income.extra)} overtime. Inventory is worth ${usd(v.inventory)}.</p>${link('finance','Review finance')}</article></div>`;
