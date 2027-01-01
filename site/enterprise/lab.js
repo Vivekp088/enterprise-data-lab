@@ -1,6 +1,6 @@
 'use strict';
 const el = id => document.getElementById(id);
-const usd = n => '$'+n.toLocaleString('en-US');
+const usd = n => n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
 const tickets = ServiceDesk.parse(globalThis.SERVICE_DESK_CSV);
 const sum = key => ledger.reduce((total,o)=>total+o[key],0);
 const money = (label,key)=>'<div>'+label+'<b>'+usd(sum(key))+'</b></div>';
@@ -20,7 +20,7 @@ function inspect(o) {
     <h3>${o.product} · ${usd(o.unit_usd)} per box</h3>
     <dl>${field('Ordered','ordered','committed_usd')}${field('Received','received','recorded_usd')}${field('Invoiced','billed','invoice_usd')}</dl>
     <p class="tip ${o.unsupported_usd?'':'good'}">${o.unsupported_usd?o.unsupported_usd/o.unit_usd+' boxes need verification. '+usd(o.unsupported_usd)+' exceeds the matched amount.':'All billed boxes match the order and receipt.'}</p>
-    ${ticket?'<p>Related ticket #'+ticket.id+' · '+ticket.queue+' · '+ticket.priority+' · '+ticket.status+'. A link alone does not establish the cause.</p>':''}
+    ${ticket?'<p><a href="#support">Service desk</a> · Related ticket #'+ticket.id+' · '+ticket.queue+' · '+ticket.priority+' · '+ticket.status+'. A link alone does not establish the cause.</p>':''}
     <h3>Who should act next?</h3><div class="choices"></div><p id="feedback" role="status"></p>`;
   for (const [key,title] of Object.entries({Receiving:'Receiving',Purchasing:'Purchasing',Matched:'Finance'})){
     const b=document.createElement('button');

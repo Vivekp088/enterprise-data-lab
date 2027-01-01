@@ -4,9 +4,9 @@
 
 # Enterprise Data Lab
 
-**The Business, Decoded.**
+**Run Asteron Supply for one week.**
 
-Should finance pay for 970 boxes when receiving recorded only 900? Investigate a supplier invoice, check a linked support ticket and compare three estimates of resolution time. This exercise uses synthetic data.
+Ship customer orders, investigate service tickets and decide when to pay suppliers. Close Friday and audit your cash ledger in [Jupyter](site/enterprise/operations.ipynb). The company is fictional. A separate delivery study uses public Olist data.
 
 [Enterprise walkthrough](site/enterprise/README.md) · [Matching SQL](site/enterprise/match.sql) · [Power BI source](ServiceDesk.pbip)
 

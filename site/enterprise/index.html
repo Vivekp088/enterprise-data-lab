@@ -1,34 +1,44 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Enterprise Data Lab · The Business, Decoded.</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asteron Supply · Enterprise Data Lab</title>
 <link rel="stylesheet" href="lab.css">
 </head>
 <body>
-<header><nav aria-label="Main"><a class="brand" href="#home"><span class="logo" aria-hidden="true"></span>Enterprise Data Lab</a>
-<a href="#orders">Purchasing</a><a href="#support">Service desk</a><a href="#model">Models</a><a href="#data">Data</a></nav></header>
-<main id="home">
-<section class="hero">
-<div><small>ASTERON GLOBAL &nbsp; / &nbsp; SIMULATION 01</small>
-<h1>The business,<br><em>decoded.</em></h1>
-<p>A supplier billed us for 970 boxes of glass vials. The warehouse recorded 900. Should finance pay the invoice?</p>
-<a class="primary" href="#orders">Investigate the invoice <span>↓</span></a></div>
-<img src="warehouse.svg" alt="Illustrated warehouse with three delivery bays and a highlighted shipment">
-</section>
-<div class="strip" id="metrics"></div>
-<section id="orders">
-<small>01 &nbsp; / &nbsp; PROCUREMENT</small>
+<a class="skip" href="#content">Skip to workspace</a>
+<aside>
+<div class="brand"><span class="logo" aria-hidden="true"></span>Enterprise Data Lab</div>
+<nav aria-label="Workspace"><small>Operations</small><a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z"/></svg>Overview</a>
+<a href="#sales"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H6L9 16H19L22 8H7M9 20H10M18 20H19"/></svg>Sales orders</a>
+<a href="#stock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7L12 2L21 7V17L12 22L3 17ZM3 7L12 12L21 7M12 12V22M7 5L16 10"/></svg>Inventory</a>
+<a href="#orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2H18V22L15 20L12 22L9 20L6 22ZM9 7H15M9 11H15M9 15H12"/></svg>Purchasing</a>
+<a href="#finance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8L12 3L21 8ZM6 11V18M12 11V18M18 11V18M3 21H21"/></svg>Finance</a>
+<a href="#support"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V11A9 9 0 0121 11V17H17V12H21M3 12H7V17H3ZM20 17Q20 21 13 21"/></svg>Service desk</a>
+<small>Analysis</small><a href="#model"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3V21H22M6 16L11 10L15 13L21 5M16 5H21V10"/></svg>Forecasting</a>
+<a href="#data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6A8 3 0 1019.99 6A8 3 0 104 6M4 6V18A8 3 0 0020 18V6M4 12A8 3 0 0020 12"/></svg>Data library</a>
+</nav>
+<div class="person"><b>AS</b><div>Asteron Supply<span>Operations manager</span></div></div>
+</aside>
+<main id="content" tabindex="-1">
+<header><div><strong>Asteron Supply</strong><span class="tag">Simulation</span></div>
+<div><button id="guide">How to play</button><button id="reset">Restart</button></div></header>
+<div id="status" role="status"></div>
+<section id="home"></section>
+<section id="sales" hidden></section>
+<section id="stock" hidden></section>
+<section id="finance" hidden></section>
+<section id="orders" hidden>
+<small>Purchasing · Original documents</small>
 <h2>What should we pay?</h2>
 <p>Compare the order, warehouse receipt and invoice. Each order covers one product at a fixed price per box.</p>
-<div class="workspace"><div class="list">
+<div id="metrics" class="strip"></div><div class="workspace"><div class="list">
 <label>Invoices <select id="scope"><option value="all">All orders</option><option value="held">Needs review</option><option value="ok">Matched</option></select></label>
 <div id="rows"></div></div>
 <article id="detail" aria-live="polite"></article></div>
 </section>
-<section id="support">
-<small>02 &nbsp; / &nbsp; SERVICE DESK</small>
+<section id="support" hidden><div id="desk"></div>
+<small>Historical benchmark · 600 tickets</small>
 <h2>Where are we missing deadlines?</h2>
 <p>Explore the original 600 simulated support tickets. Only resolved tickets count toward the service target.</p>
 <div class="board"><label>Priority <select id="priority"><option value="all">All priorities</option><option>P1</option><option>P2</option><option>P3</option></select></label>
@@ -36,7 +46,7 @@
 <details><summary>Inspect individual tickets</summary><div id="tickets"></div><button id="prev">Previous</button> <button id="next">Next</button> <span id="page"></span></details>
 <a href="../index.html">Open full service desk dashboard ↗</a></div>
 </section>
-<section id="model"><small>03 &nbsp; / &nbsp; REGRESSION LAB</small>
+<section id="model" hidden><small>Analytics · Regression</small>
 <h2>How long will a ticket take?</h2>
 <p>Compare estimates with actual resolution times. Train on January through April, then test against May and June. Open tickets have no final time and are excluded.</p>
 <div class="board"><label>Estimate using <select id="method"><option value="line">Linear regression</option><option value="group">Priority and queue</option><option value="base">Overall mean</option></select></label>
@@ -44,11 +54,24 @@
 <svg id="plot" viewBox="0 0 650 240" role="img" aria-label="Observed and estimated hours for the first 24 test tickets"></svg>
 <p id="caption"></p><a href="compare.m" download="compare.m">Download MATLAB comparison ↓</a></div>
 </section>
-<section id="data"><small>04 &nbsp; / &nbsp; DATA LIBRARY</small><h2>Check the numbers</h2>
+<section id="data" hidden><small>Data library</small><h2>Data &amp; notebooks</h2>
+<article><small>Jupyter · External benchmark</small>
+<h3>How often do orders arrive late?</h3>
+<p>In the first 2,000 rows of Olist’s public orders file, 1,946 delivered orders had both dates. Of those, 128 arrived after the promised calendar date.</p>
+<div class="external"><strong>6.58% late</strong><span>1,818 on time</span></div>
+<p>This sample is separate from your simulated business. File order may introduce bias. Use the notebook to compare the full Kaggle file or inspect the synthetic support data.</p>
+<div class="files"><a href="operations.ipynb" download="operations.ipynb">Jupyter notebook ↓</a>
+<a href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce" target="_blank" rel="noopener">Olist on Kaggle ↗</a>
+<a href="https://github.com/olist/work-at-olist-data/blob/master/datasets/olist_orders_dataset.csv" target="_blank" rel="noopener">Sample source ↗</a></div>
+</article><h3>Company records</h3>
 <p>Use the same source records to reproduce the exercise. The Power BI project covers service desk performance. The purchasing model runs separately in SQLite.</p>
 <div class="files"><a href="../files/tickets.csv" download="tickets.csv">Tickets · CSV ↓</a><a href="orders.csv" download="orders.csv">Orders · CSV ↓</a><a href="match.sql" download="match.sql">Matching logic · SQL ↓</a><a href="../files/PowerBI.zip" download="PowerBI.zip">Power BI · ZIP ↓</a><a href="../pipeline.html">Pipeline lab ↗</a></div>
 </section>
-<footer>Enterprise Data Lab · Vivek Patel &nbsp; / &nbsp; Synthetic data · No real payments or SAP connection</footer>
+
+<footer>Enterprise Data Lab · Vivek Patel · Training workspace · No actual payments or SAP connection</footer>
 </main>
+<dialog id="help"><h2>Run a five-day supply business</h2><p>You manage a small distributor with $82,000 in cash. Ship sales orders to collect payment, investigate three supplier discrepancies and settle invoices before Friday closes.</p><p>Start with the open scanner ticket. Its resolution changes what you owe. Compare the original documents under Purchasing with your current balance under Finance.</p><p>Each new day brings three orders. Unfinished work rolls forward. Friday’s report shows what shipped, what was paid and what is still at risk. Progress lasts until you reload or restart.</p><form method="dialog"><button class="go">Got it</button></form></dialog>
+<dialog id="confirm"><h2>Restart the week?</h2><p>All simulated transactions will be cleared.</p><form method="dialog"><button value="no">Cancel</button> <button value="yes" class="go">Restart week</button></form></dialog>
 <script src="../engine.js"></script><script src="../data.js"></script><script src="ledger.js"></script><script src="lab.js"></script>
+<script src="simulation.js"></script><script src="workspace.js"></script>
 </body></html>

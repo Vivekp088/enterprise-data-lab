@@ -1,4 +1,4 @@
-# Enterprise Data Lab · Simulation 01
+# Enterprise Data Lab · Asteron Supply
 
 From the repository root run `python -m http.server 8765 --bind 127.0.0.1 --directory site`. Open [Enterprise Data Lab](http://127.0.0.1:8765/enterprise/) or the [original Service Desk dashboard](http://127.0.0.1:8765/). The static exercise works without a database service, MATLAB or Power BI.
 
@@ -16,3 +16,17 @@ All six orders have one product and one invoice each. Amounts are whole US dolla
 - Three predictors use the same resolved tickets opened in January–April 2026. The baseline predicts the training mean. The group model averages within queue and priority. Ordinary least squares uses the priority deadline in hours with an intercept. The plot shows the first 24 held-out tickets. Mean absolute error uses the entire May–June holdout. Missing completion timestamps prevent a strict as-of backtest. Excluding unresolved tickets may understate wait times.
 - To reproduce the linear model in MATLAB, download compare.m and tickets.csv to the same folder and run compare from that folder. MATLAB has not been run here.
 - Open the existing ServiceDesk.pbip from the Power BI ZIP in Power BI Desktop for ticket analysis. The site charts are browser implementations. The procurement exercise is a separate SQLite model, with no live SAP connection. No operational data is collected.
+
+## Run the company
+
+You start on Monday with $82,000 and six unpaid invoices. Three customer orders arrive each day. Ship available stock for immediate payment, buy shortages in Inventory and resolve the three supplier cases in Service desk. A corrected receipt adds stock. A supplier credit reduces the bill. Purchasing always shows the original evidence. The longer service desk queue is a separate 600-ticket training snapshot.
+
+End day carries unshipped orders forward. Finish week freezes outstanding work in the Friday report. Export the Finance CSV before restarting or reloading. State lives in this tab only. The prior five points in the cash chart are illustrative. The operating model omits tax, overhead, transit time and credit terms. Ending cash is not profit.
+
+Run `node tests/enterprise.cjs` from the repository root for a complete and incomplete week, payment locks, duplicates and account balances.
+
+## Analyze the week
+
+Open [operations.ipynb](operations.ipynb) in Jupyter with Python 3.10 or newer. Keep orders.csv, match.sql and tickets.csv beside the notebook when running outside the repository. Place asteron-ledger.csv in the working directory for a transaction-by-transaction cash check.
+
+For a separate delivery study, attach [Olist on Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) or supply olist_orders_dataset.csv. Run the helper cell and last cell for Olist alone. The preview uses the first 2,000 data rows of the [Olist order file](https://github.com/olist/work-at-olist-data/blob/master/datasets/olist_orders_dataset.csv), blob 8133513ba3bcf576837c47aedd7fd81c5bb110fc. Of 1,946 eligible delivered orders, 128 arrived after the estimated calendar date. File order can vary. This sample is neither random nor a performance measure for Asteron. No third-party order records are redistributed.
