@@ -1,37 +1,30 @@
-<div align="center">
+# Asteron Supply
 
-[Reconcile the reporting denominator · regression guide](CONTRIBUTING.md) · [All 10 demos](https://github.com/Vivekp088/Vivekp088/blob/main/docs/case-studies.md)
+**How did a purchase order for 50 sensors turn into a bill for 52?**
 
-# Service Desk Data Lab
+[Open the dashboard](https://vivekp088.github.io/work/bi/enterprise/) · [Follow the guide](https://vivekp088.github.io/work/bi/enterprise/#guide) · [Compare models](https://vivekp088.github.io/work/bi/enterprise/#ml) · [Inspect the data](https://vivekp088.github.io/work/bi/enterprise/#data)
 
-[**Illustrated case study**](docs/case-study/README.md) · [Open demo](https://vivekp088.github.io/work/bi/pipeline.html)
+Follow ticket **#160** through purchasing, inventory and finance. Match order 4112 against the warehouse receipt, verify the discrepancy with Purchasing and apply an $800 credit. The corrected balance is $20,000. Check the journal in SQL before recording payment.
 
-Follow a ticket from raw CSV to a verified warehouse, a predictive model and a decision.
+## Explore the workspace
 
-[Build the data pipeline](https://vivekp088.github.io/work/bi/pipeline.html) · [Run SQL and Python](https://vivekp088.github.io/work/bi/code.html) · [Visual analysis](https://vivekp088.github.io/work/bi/#visuals) · [Download files](https://vivekp088.github.io/work/bi/#files)
+| Business question | Where to look | Evidence |
+| --- | --- | --- |
+| Which department is over budget? | [Company performance](https://vivekp088.github.io/work/bi/enterprise/#company) | Compare ten teams and trace allocations back to monthly overhead. |
+| Where did profit move? | [Profit explorer](https://vivekp088.github.io/work/bi/enterprise/#profit) | Switch from share to dollars across four fiscal years. |
+| Which invoices need review? | [Invoice matching](https://vivekp088.github.io/work/bi/enterprise/#sap) | Compare six purchase orders, receipts and invoices using SAP-style controls. |
+| Which tickets may miss a deadline? | [Model comparison](https://vivekp088.github.io/work/bi/enterprise/#ml) | Compare four approaches on 174 later tickets. Change the threshold and inspect missed cases and false alerts. |
+| Can another analyst reproduce the result? | [SQL](https://vivekp088.github.io/work/bi/enterprise/#sql) · [Python](https://vivekp088.github.io/work/bi/enterprise/#book) | Inspect journal entries, rerun calculations and export a notebook. |
 
-**From support tickets to database-backed operational decisions.**
+At a 25% threshold, logistic regression flagged 61 of 174 test tickets. Of those, 23 missed their deadline. The model caught 23 of the 43 late tickets. The [model notes](site/enterprise/README.md) explain the time split and exclusions.
 
-Vivek Patel · Business intelligence · Data engineering · Database administration
+## Run locally
 
-![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
-![SQLite](https://img.shields.io/badge/SQLite-Warehouse-003B57?logo=sqlite)
-![Oracle](https://img.shields.io/badge/Oracle-SQL%20lab-F80000)
-![Power BI](https://img.shields.io/badge/Power%20BI-PBIP-F2C811)
-[![Checks](https://github.com/Vivekp088/power-bi-service-desk/actions/workflows/checks.yml/badge.svg)](https://github.com/Vivekp088/power-bi-service-desk/actions/workflows/checks.yml)
+From the repository root, start the static site with `python -m http.server 8765 --bind 127.0.0.1 --directory site`. Open [the workspace](http://127.0.0.1:8765/enterprise/) or [the original service report](http://127.0.0.1:8765/). The hosted workspace links require the matching portfolio release.
 
-[Architecture](docs/architecture.md) · [DBA labs](docs/database-labs.md) · [Kaggle guide](docs/kaggle.md) · [EDA notebook](notebooks/01_service_desk_eda.ipynb) · [SQL exercises](sql/analysis.sql)
+Weekly actions last until reload or restart. Export your journal first. Asteron’s records are synthetic. The separate Olist study uses public data. Payments stay in the browser and no live SAP system is connected.
 
-[Launch app](https://vivekp088.github.io/work/bi/) · [Field guide](https://vivekp088.github.io/work/bi/guide.html)
-
-Find which queue missed the most service targets. Set a goal and see exactly how many tickets separate it from the current result.
-
-[FAQ](https://vivekp088.github.io/work/bi/guide.html#faq) · [Download source](https://github.com/Vivekp088/power-bi-service-desk/archive/refs/heads/main.zip)
-
-</div>
-
-Choose **Service brief · TXT** to download a dated plain-text snapshot of the current view. Open tickets are excluded from the SLA denominator. The target adjustment is a scenario only. Check the file for sensitive details before sharing.
+[Operations notebook](site/enterprise/operations.ipynb) · [Power BI project](ServiceDesk.pbip) · [Invoice matching SQL](site/enterprise/match.sql) · [Illustrated case study](docs/case-study/README.md) · [Checks](https://github.com/Vivekp088/enterprise-data-lab/actions/workflows/checks.yml)
 
 ## Abstract
 
