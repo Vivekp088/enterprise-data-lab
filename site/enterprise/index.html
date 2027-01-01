@@ -15,7 +15,7 @@
 <a href="#orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2H18V22L15 20L12 22L9 20L6 22ZM9 7H15M9 11H15M9 15H12"/></svg>Purchasing</a>
 <a href="#finance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8L12 3L21 8ZM6 11V18M12 11V18M18 11V18M3 21H21"/></svg>Finance</a>
 <a href="#support"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V11A9 9 0 0121 11V17H17V12H21M3 12H7V17H3ZM20 17Q20 21 13 21"/></svg>Service desk</a>
-<small>Analysis</small><a href="#model"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3V21H22M6 16L11 10L15 13L21 5M16 5H21V10"/></svg>Forecasting</a>
+<small>Analysis</small><a href="#reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3V21H22M8 16V12M13 16V6M18 16V9"/></svg>Service reports</a><a href="#model"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3V21H22M6 16L11 10L15 13L21 5M16 5H21V10"/></svg>Forecasting</a>
 <a href="#data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6A8 3 0 1019.99 6A8 3 0 104 6M4 6V18A8 3 0 0020 18V6M4 12A8 3 0 0020 12"/></svg>Data library</a>
 </nav>
 <div class="person"><b>AS</b><div>Asteron Supply<span>Operations manager</span></div></div>
@@ -38,21 +38,23 @@
 <article id="detail" aria-live="polite"></article></div>
 </section>
 <section id="support" hidden><div id="desk"></div>
-<small>Historical benchmark · 600 tickets</small>
+<small>Company-wide performance</small>
 <h2>Where are we missing deadlines?</h2>
-<p>Explore the original 600 simulated support tickets. Only resolved tickets count toward the service target.</p>
+<p>These 600 records include your three supplier cases. Only resolved tickets count toward the on-time rate.</p>
 <div class="board"><label>Priority <select id="priority"><option value="all">All priorities</option><option>P1</option><option>P2</option><option>P3</option></select></label>
 <div id="chart" aria-live="polite"></div>
 <details><summary>Inspect individual tickets</summary><div id="tickets"></div><button id="prev">Previous</button> <button id="next">Next</button> <span id="page"></span></details>
-<a href="../index.html">Open full service desk dashboard ↗</a></div>
+<a class="more" href="#reports">Full service report →</a></div>
 </section>
+<section id="reports" hidden><div class="heading"><h2>Service reports</h2><a class="more" href="#support">← Service desk</a></div>
+<p id="reportIntro"></p><div id="report"></div></section>
 <section id="model" hidden><small>Analytics · Regression</small>
 <h2>How long will a ticket take?</h2>
-<p>Compare estimates with actual resolution times. Train on January through April, then test against May and June. Open tickets have no final time and are excluded.</p>
+<p>Train on the original snapshot so this week’s decisions cannot change the test scores. Compare estimates with actual resolution times. Train on January through April, then test against May and June. Open tickets have no final time and are excluded.</p>
 <div class="board"><label>Estimate using <select id="method"><option value="line">Linear regression</option><option value="group">Priority and queue</option><option value="base">Overall mean</option></select></label>
 <div id="result" aria-live="polite"></div>
 <svg id="plot" viewBox="0 0 650 240" role="img" aria-label="Observed and estimated hours for the first 24 test tickets"></svg>
-<p id="caption"></p><a href="compare.m" download="compare.m">Download MATLAB comparison ↓</a></div>
+<div id="forecast"></div><p id="caption"></p><a href="compare.m" download="compare.m">Download MATLAB comparison ↓</a></div>
 </section>
 <section id="data" hidden><small>Data library</small><h2>Data &amp; notebooks</h2>
 <article><small>Jupyter · External benchmark</small>
@@ -65,13 +67,13 @@
 <a href="https://github.com/olist/work-at-olist-data/blob/master/datasets/olist_orders_dataset.csv" target="_blank" rel="noopener">Sample source ↗</a></div>
 </article><h3>Company records</h3>
 <p>Use the same source records to reproduce the exercise. The Power BI project covers service desk performance. The purchasing model runs separately in SQLite.</p>
-<div class="files"><a href="../files/tickets.csv" download="tickets.csv">Tickets · CSV ↓</a><a href="orders.csv" download="orders.csv">Orders · CSV ↓</a><a href="match.sql" download="match.sql">Matching logic · SQL ↓</a><a href="../files/PowerBI.zip" download="PowerBI.zip">Power BI · ZIP ↓</a><a href="../pipeline.html">Pipeline lab ↗</a></div>
+<div class="files"><a href="../files/tickets.csv" download="tickets.csv">Tickets · CSV ↓</a><a href="orders.csv" download="orders.csv">Orders · CSV ↓</a><a href="match.sql" download="match.sql">Matching logic · SQL ↓</a><a href="../files/PowerBI.zip" download="PowerBI.zip">Power BI · ZIP ↓</a><a href="../pipeline.html" target="_blank" rel="noopener">Pipeline lab ↗</a></div>
 </section>
 
 <footer>Enterprise Data Lab · Vivek Patel · Training workspace · No actual payments or SAP connection</footer>
 </main>
-<dialog id="help"><h2>Run a five-day supply business</h2><p>You manage a small distributor with $82,000 in cash. Ship sales orders to collect payment, investigate three supplier discrepancies and settle invoices before Friday closes.</p><p>Start with the open scanner ticket. Its resolution changes what you owe. Compare the original documents under Purchasing with your current balance under Finance.</p><p>Each new day brings three orders. Unfinished work rolls forward. Friday’s report shows what shipped, what was paid and what is still at risk. Progress lasts until you reload or restart.</p><form method="dialog"><button class="go">Got it</button></form></dialog>
+<dialog id="help"><h2>Run a five-day supply business</h2><p>You manage a small distributor with $82,000 in cash. Ship sales orders to collect payment, investigate three supplier discrepancies and settle invoices before Friday closes.</p><p>Start with the most urgent ticket. Check the documents, choose who should verify them and apply the correction. Each fix takes two working hours. Ending a day advances the clock to the next eight-hour shift. Compare the original documents under Purchasing with your current balance under Finance.</p><p>Each new day brings three orders. Unfinished work rolls forward. Friday’s report shows what shipped, what was paid and what is still at risk. Progress lasts until you reload or restart.</p><form method="dialog"><button class="go">Got it</button></form></dialog>
 <dialog id="confirm"><h2>Restart the week?</h2><p>All simulated transactions will be cleared.</p><form method="dialog"><button value="no">Cancel</button> <button value="yes" class="go">Restart week</button></form></dialog>
-<script src="../engine.js"></script><script src="../data.js"></script><script src="ledger.js"></script><script src="lab.js"></script>
+<script src="../engine.js"></script><script src="../data.js"></script><script src="ledger.js"></script><script src="../visuals.js"></script><script src="../app.js"></script><script src="lab.js"></script>
 <script src="simulation.js"></script><script src="workspace.js"></script>
 </body></html>

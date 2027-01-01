@@ -7,10 +7,12 @@ const money = (label,key)=>'<div>'+label+'<b>'+usd(sum(key))+'</b></div>';
 el('metrics').innerHTML=money('Ordered','committed_usd')+money('Received','recorded_usd')+
   money('Invoiced','invoice_usd')+money('Needs review','unsupported_usd');
 
+let selectedPO;
 function inspect(o) {
+  selectedPO=o.order_id;
   for(const b of el('rows').children)b.setAttribute('aria-pressed',b.value==o.order_id);
   const field = (name,k,total)=>'<div><dt>'+name+'</dt><dd>'+usd(o[total])+'<span>'+o[k]+' boxes</span></dd></div>';
-  const ticket=tickets.find(t=>t.id===o.ticket_id);
+  const ticket=liveRows().find(t=>t.id===o.ticket_id);
   const reason={
     Receiving:'Ask receiving to verify the delivery before finance releases the invoice. The billed quantity exceeds the recorded receipt.',
     Purchasing:'Ask purchasing to confirm an approved order amendment or request a corrected invoice. The invoice exceeds the authorized quantity.',
@@ -20,13 +22,23 @@ function inspect(o) {
     <h3>${o.product} · ${usd(o.unit_usd)} per box</h3>
     <dl>${field('Ordered','ordered','committed_usd')}${field('Received','received','recorded_usd')}${field('Invoiced','billed','invoice_usd')}</dl>
     <p class="tip ${o.unsupported_usd?'':'good'}">${o.unsupported_usd?o.unsupported_usd/o.unit_usd+' boxes need verification. '+usd(o.unsupported_usd)+' exceeds the matched amount.':'All billed boxes match the order and receipt.'}</p>
-    ${ticket?'<p><a href="#support">Service desk</a> · Related ticket #'+ticket.id+' · '+ticket.queue+' · '+ticket.priority+' · '+ticket.status+'. A link alone does not establish the cause.</p>':''}
-    <h3>Who should act next?</h3><div class="choices"></div><p id="feedback" role="status"></p>`;
+    ${ticket?'<p><a href="#support" data-case="'+ticket.id+'">Service desk</a> · Related ticket #'+ticket.id+' · '+ticket.queue+' · '+ticket.priority+' · '+ticket.status+'. See the case for current evidence.</p>':''}
+    <h3>${ticket&&state.verified.includes(ticket.id)?'Verified by '+o.next_review:'Who verifies the original documents?'}</h3><div class="choices"></div><p id="feedback" role="status"></p>`;
+  if(ticket&&state.verified.includes(ticket.id)){
+    el('feedback').innerHTML=caseLink(ticket.id,ticket.hours===null?'Continue ticket #'+ticket.id:'Review resolved ticket #'+ticket.id);
+    return;
+  }
   for (const [key,title] of Object.entries({Receiving:'Receiving',Purchasing:'Purchasing',Matched:'Finance'})){
     const b=document.createElement('button');
     b.textContent=title;
     b.onclick=()=>{
       for(const option of b.parentNode.children)option.setAttribute('aria-pressed',option===b);
+      if(ticket&&key===o.next_review&&Sim.act(state,'verify',ticket.id)){
+        refresh();
+        el('feedback').textContent='Verified. ';
+        const a=document.createElement('a');a.href='#support';a.dataset.case=ticket.id;
+        a.textContent='Continue ticket #'+ticket.id+' →';el('feedback').append(a);return;
+      }
       el('feedback').textContent=(key===o.next_review?'Correct. ':'Reconsider. ')+reason[o.next_review];
     };
     el('detail').querySelector('.choices').append(b);
@@ -43,13 +55,12 @@ function orders(){
     return b;
   }));
   el('rows').scrollLeft=0;
-  inspect(shown[0]);
+  inspect(shown.find(o=>o.order_id===selectedPO)||shown[0]);
 }
 el('scope').onchange=orders;
-orders();
 
 let page=0;
-const filtered=()=>ServiceDesk.filter(tickets,{priority:el('priority').value});
+const filtered=()=>ServiceDesk.filter(liveRows(),{priority:el('priority').value});
 function list(){
   const rows=filtered();
   el('tickets').innerHTML=rows.slice(page*8,page*8+8).map(t=>`<div class="ticket"><b>#${t.id} · ${t.queue}</b><span>${t.priority} · ${t.month}</span><span>${t.hours===null?'Open':t.hours+'h / '+t.target+'h target'}</span></div>`).join('');
@@ -68,7 +79,6 @@ function support(){
   page=0;list();
 }
 el('priority').onchange=support;
-support();
 
 function model(){
   const resolved=tickets.filter(t=>t.status==='Resolved');
@@ -98,6 +108,9 @@ function model(){
     <polyline points="${points(predict)}" stroke="#af500b" stroke-width="3" stroke-dasharray="7 4" fill="none"/>`+
     subset.map((t,i)=>`<circle cx="${px(i)}" cy="${py(t.hours)}" r="4" fill="#174bcc"><title>Ticket #${t.id} · ${t.hours}h actual · ${predict(t).toFixed(1)}h estimated</title></circle>`).join('');
   el('caption').textContent='First 24 test tickets in ID order. Solid blue shows actual hours. Dashed orange shows estimates. The score uses the full test set.';
+  el('forecast').innerHTML='<h3>Supplier case estimates</h3>'+caseOrders.map(o=>{
+    const t=liveRows().find(t=>t.id===o.ticket_id);
+    return entry('#'+t.id+' · '+t.queue,predict(t).toFixed(1)+'h estimated · '+(t.hours===null?'Open':t.hours+'h actual'),caseLink(t.id));
+  }).join('');
 }
 el('method').onchange=model;
-model();

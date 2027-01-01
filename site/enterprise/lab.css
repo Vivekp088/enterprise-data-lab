@@ -174,3 +174,20 @@ dialog h2{font-size:27px}
 @media(max-width:520px){.tag{font-size:11px;padding:3px 6px}.entry .do{max-width:100%}.between{flex-wrap:wrap}.stat span{font-size:12px}h1{font-size:26px}.heading button{font-size:13px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:13px 10px}.stat b{font-size:22px}}
 @media(max-width:360px){.tag{display:none}.heading button{padding:6px 8px}.cash{font-size:21px}}
 @media(prefers-reduced-motion:no-preference){.stat,button,nav a{transition:background-color .16s,box-shadow .16s,border-color .16s}.stat:hover{box-shadow:0 10px 24px -12px #423a8d44}html{scroll-behavior:auto}}
+
+.cases{display:grid;grid-template-columns:minmax(240px,32%) 1fr;gap:18px;margin:18px 0}
+.inbox{display:grid;align-content:start;gap:10px}
+.inbox button{text-align:left;padding:15px;font-size:14px;background:white;border-radius:16px;color:#49536c;line-height:1.5}
+.inbox strong{display:block;color:var(--ink);font-size:16px;margin:5px 0}
+.inbox button[aria-pressed=true]{background:linear-gradient(135deg,#efeefe,#fafaff);border-color:#7266e9;box-shadow:inset 3px 0 #6254dd}
+.level{padding:3px 6px;border-radius:6px;color:#303c8c;background:#e3e9ff}
+.P1{background:#ffe2de;color:#972a20}.P2{background:#fff0ce;color:#794400}
+.case{min-width:0;background:linear-gradient(160deg,#f7f8ff,white 38%)}
+.case p{margin:18px 0;border-left:3px solid #d6d6fb;padding-left:14px}
+.case p b{color:var(--ink)}.case .between{flex-wrap:wrap;gap:8px}
+.impact{background:#e0f6ef;color:#0a5745;border-radius:10px;padding:10px;font-weight:600;font-size:14px}
+#report{border:none;width:100%;display:block;min-height:450px}
+.handoff,#forecast{margin-top:20px}
+@media(max-width:1000px){.cases{grid-template-columns:1fr}.inbox{display:flex;flex-wrap:wrap}.inbox>b{width:100%}.inbox button{flex:1 1 145px}}
+@media(max-width:540px){.inbox button{padding:9px;font-size:13px;flex:1 1 100%}.inbox strong{font-size:14px;margin:1px 0}.inbox button>span:last-child{float:right;margin-top:-41px}.inbox{gap:6px}.case h3{font-size:21px}.case p{font-size:15px}.case{padding:14px}.inbox button{display:grid;grid-template-columns:auto 1fr auto;gap:2px 5px;align-items:center}.inbox button>span:last-child{margin:0;grid-column:3;grid-row:1}.inbox strong{grid-column:1/-1}}
+

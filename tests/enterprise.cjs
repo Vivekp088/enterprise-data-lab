@@ -15,6 +15,7 @@ blocked('ship',7050);
 blocked('restock',4108);
 blocked('resolve',999);
 for (const id of [109,123,160]){
+  blocked('resolve',id);assert(Sim.act(s,'verify',id));blocked('verify',id);
   assert(Sim.act(s,'resolve',id));
   blocked('resolve',id);
 }
@@ -50,3 +51,18 @@ const broke=Sim.create();
 broke.cash=0;
 assert(!Sim.act(broke,'pay',4109));
 console.log('Full week, incomplete week, duplicate actions, stock and cash checks passed.');
+const desk=require('../site/engine.js');
+const source=desk.parse(fs.readFileSync('site/files/tickets.csv','utf8'));
+const before=desk.metrics(source),after=desk.metrics(Sim.snapshot(s,source));
+assert.equal(after.open,before.open-3);
+assert.equal(after.resolved,before.resolved+3);
+assert.equal(after.misses,before.misses+1);
+assert.equal(desk.metrics(source).open,before.open);
+assert.equal(s.finished[160],6);
+const next=Sim.create();
+Sim.act(next,'close');
+Sim.act(next,'verify',160);
+Sim.act(next,'resolve',160);
+assert.equal(next.finished[160],10);
+assert.equal(desk.metrics(Sim.snapshot(next,source)).misses,before.misses+1);
+console.log('Ticket changes, deadlines and snapshot isolation passed.');

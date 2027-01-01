@@ -1,5 +1,9 @@
 'use strict';
 let state=Sim.create();
+const liveRows=()=>Sim.snapshot(state,tickets);
+const caseOrders=ledger.filter(o=>o.ticket_id).sort((a,b)=>a.priority.localeCompare(b.priority));
+const caseLink=(id,label='Ticket #'+id)=>`<a class="more" href="#support" data-case="${id}">${label} →</a>`;
+let selectedCase=caseOrders[0].ticket_id;
 const days=['Monday','Tuesday','Wednesday','Thursday','Friday'];
 const total=(a,f=x=>x)=>a.reduce((v,x)=>v+f(x),0);
 const action=(type,id,label,disabled=false)=>`<button class="do" data-act="${type}" data-id="${id}" ${disabled?'disabled':''}>${label}</button>`;
@@ -65,16 +69,20 @@ function refresh(){
     }).join('')+link('sales','Ship orders')+'</article>';
   el('finance').innerHTML=heading('Finance',usd(s.cash)+' available · '+usd(outstanding)+' outstanding. Simulated payments cannot overdraw the account.')+
     '<article><div class="between"><h3>Accounts payable</h3>'+link('orders','Original documents')+'</div>'+ledger.map((o,i)=>entry(o.supplier+' · PO '+o.order_id,usd(s.due[i])+' due',
-    Sim.locked(s,i)?link('support','Ticket #'+o.ticket_id):action('pay',o.order_id,!s.due[i]?'Paid':s.cash<s.due[i]?'Low cash':'Pay invoice',done||!s.due[i]||s.cash<s.due[i]))).join('')+
+    Sim.locked(s,i)?caseLink(o.ticket_id):action('pay',o.order_id,!s.due[i]?'Paid':s.cash<s.due[i]?'Low cash':'Pay invoice',done||!s.due[i]||s.cash<s.due[i]))).join('')+
     '</article><article><div class="between"><h3>Activity ledger</h3>'+action('export',0,'Export CSV')+'</div>'+activity(100)+'</article>';
-  el('desk').innerHTML=heading('Service desk','These three cases determine which invoices you can pay. Resolve each case to apply the verified correction.')+
-    '<article>'+ledger.filter(o=>o.ticket_id).map(o=>{
-      const [title,step,outcome]=Sim.tasks[o.ticket_id],fixed=s.resolved.includes(o.ticket_id);
-      return entry('#'+o.ticket_id+' · '+title+' · '+o.priority,'PO '+o.order_id+' · '+(fixed?outcome:step+' '+outcome),action('resolve',o.ticket_id,fixed?'Resolved':'Apply fix',done||fixed));
-    }).join('')+link('finance','Review balances')+'</article>';
+  orders();support();model();renderDesk();
+  const m=ServiceDesk.metrics(liveRows());
+  const within=liveRows().filter(t=>s.resolved.includes(t.id)&&t.hours<=t.target).length;
+  el('home').insertAdjacentHTML('beforeend',`<article class="handoff"><div class="between"><h3>Supplier cases</h3>${link('reports','Service reports')}</div>
+    <p>${s.resolved.length} of 3 resolved · ${within} on time · ${usd(total(tasks,o=>o.unsupported_usd))} in question</p>
+    ${caseOrders.map(o=>entry('#'+o.ticket_id+' · '+Sim.tasks[o.ticket_id][0],o.priority+' · PO '+o.order_id+' · '+caseStatus(o.ticket_id),caseLink(o.ticket_id,'Review'))).join('')}
+    <p>Company-wide · ${m.open} open · ${m.within} of ${m.resolved} completed on time</p></article>`);
 }
 function navigate(){
   const id=location.hash.slice(1);
+  if(id==="reports")mountReport();
+  if(id==='support')renderDesk();
   const active=Array.from(document.querySelectorAll('main>section')).find(n=>n.id===id)||el('home');
   for(const section of document.querySelectorAll('main>section'))section.hidden=section!==active;
   for(const a of document.querySelectorAll('nav a')){
@@ -84,8 +92,14 @@ function navigate(){
   document.title=active.querySelector('h1,h2').innerText+' · Enterprise Data Lab';
   el('status').textContent='';
   window.scrollTo(0,0);
+  if(id==='orders')el('rows').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 document.addEventListener('click',e=>{
+  const target=e.target.closest('[data-case],[data-po]');
+  if(target){
+    if(target.dataset.case){selectedCase=Number(target.dataset.case);renderDesk()}
+    else {selectedPO=Number(target.dataset.po);el('scope').value='all';orders()}
+  }
   const b=e.target.closest('[data-act]');
   if(!b)return;
   const type=b.dataset.act;
@@ -101,6 +115,66 @@ document.addEventListener('click',e=>{
 });
 el('guide').onclick=()=>el('help').showModal();
 el('reset').onclick=()=>{el('confirm').returnValue='';el('confirm').showModal()};
-el('confirm').onclose=()=>{if(el('confirm').returnValue==='yes'){state=Sim.create();refresh();location.hash='home';navigate()}};
+el('confirm').onclose=()=>{if(el('confirm').returnValue==='yes'){state=Sim.create();selectedCase=160;selectedPO=null;el('scope').value='all';el('priority').value='all';refresh();location.hash='home';navigate()}};
 window.addEventListener('hashchange',navigate);
 refresh();navigate();
+
+function caseStatus(id){
+  const t=tickets.find(t=>t.id===id), h=state.finished[id],left=t.target-Sim.elapsed(state);
+  if(h!=null)return 'Resolved in '+h+'h · '+(h<=t.target?'On time':'Late');
+  return (state.closed?'Unresolved · ':'')+(left<0?-left+'h overdue':left+'h left');
+}
+function renderDesk(){
+  const s=state,id=selectedCase,o=caseOrders.find(o=>o.ticket_id===id);
+  const t=tickets.find(t=>t.id===id),i=ledger.indexOf(o);
+  const [title,step,outcome]=Sim.tasks[id],verified=s.verified.includes(id),fixed=s.resolved.includes(id);
+  const impact=id===123?'30 boxes missing from inventory':usd(o.unsupported_usd)+' potential overcharge';
+  const messages={
+    109:'The scanner dropped out before we closed the delivery. The invoice lists 970 boxes. Our receiving log has 900.',
+    123:'The warehouse connection went down during unloading. We logged 290 boxes but the supplier billed 320.',
+    160:'Our import shows 52 sensors against a purchase order for 50. Can you confirm what we actually owe?'
+  };
+  const doc='<a class="more" href="#orders" data-po="'+o.order_id+'">Review PO '+o.order_id+' →</a>';
+  el('desk').innerHTML=`<div class="heading"><div><small>${days[s.day-1]} · ${s.closed?'Week closed':(8-s.shift)+' working hours left'}</small><h2>Service desk</h2></div>${link('reports','Service reports')}</div>
+    <div class="cases"><div class="inbox"><b>Supplier inbox · ${openTasks().length} open</b>
+    ${caseOrders.map(r=>`<button aria-pressed="${r===o}" data-case="${r.ticket_id}"><span class="level ${r.priority}">${r.priority}</span> #${r.ticket_id} · ${r.queue}<strong>${Sim.tasks[r.ticket_id][0]}</strong><span>${caseStatus(r.ticket_id)}</span></button>`).join('')}</div>
+    <article class="case"><small>Case #${id} · ${t.target}h target</small><h3>${title}</h3>
+      <div class="impact">${o.supplier} · ${fixed?'Reconciled':impact}</div>
+      <p><b>${id===160?'Accounts payable':'Warehouse team'}</b><br>${messages[id]}</p>
+      ${verified?'<p><b>'+o.next_review+' confirmed</b><br>'+outcome+'</p>':'<p><b>Next step</b><br>'+step+' Open the order and choose the right team to verify it.</p>'}
+      <div class="between">${doc}${fixed?link('finance',s.paid.includes(o.order_id)?'View payment':'Pay '+usd(s.due[i])):s.closed?'Week closed':verified?action('resolve',id,'Apply fix · 2h'):'Awaiting verification'}</div>
+      ${fixed?'<p class="impact">'+caseStatus(id)+' · '+(id===123?'30 boxes added':'Invoice reduced by '+usd(o.unsupported_usd))+'</p>':''}
+    </article></div>
+    <p>All three cases start Monday morning. A fix takes two hours. Ending a day advances to the next eight-hour shift. ${link('model','Compare estimates')}</p>`;
+}
+async function mountReport(){
+  const host=el('report'),m=ServiceDesk.metrics(liveRows());
+  el('reportIntro').textContent='This week · '+m.open+' open · '+m.resolved+' resolved. Compare against the opening snapshot without changing your week.';
+  if(host.loadWeek){host.loadWeek();return}
+  if(host.busy)return;
+  host.busy=true;
+  const root=host.shadowRoot||host.attachShadow({mode:'open'});
+  root.textContent='Loading service reports…';
+  try{
+    const response=await fetch('../index.html');
+    if(!response.ok)throw Error('Report unavailable');
+    const doc=new DOMParser().parseFromString(await response.text(),'text/html');
+    const layout=doc.querySelector('.report-layout');
+    const title=doc.querySelector('.report-title');
+    if(!layout||!title)throw Error('Missing report');
+    const panel=document.createElement('div');
+    panel.className='reportbook embedded';
+    panel.append(title,layout);
+    const styles=['style','field','ocean'].map(name=>{
+      const sheet=document.createElement('link');
+      sheet.rel='stylesheet';sheet.href='../'+name+'.css';return sheet;
+    });
+    root.replaceChildren(...styles,panel);
+    host.loadWeek=mountDeskReport(root,
+      linked=>liveRows().filter(t=>!linked||caseOrders.some(o=>o.ticket_id===t.id)),
+      id=>{selectedCase=id;location.hash='support'});
+
+  }catch{
+    root.textContent='Service report unavailable. Reopen this tab to retry or view queue totals in Service desk.';
+  }finally{host.busy=false}
+}

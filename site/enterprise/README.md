@@ -19,7 +19,7 @@ All six orders have one product and one invoice each. Amounts are whole US dolla
 
 ## Run the company
 
-You start on Monday with $82,000 and six unpaid invoices. Three customer orders arrive each day. Ship available stock for immediate payment, buy shortages in Inventory and resolve the three supplier cases in Service desk. A corrected receipt adds stock. A supplier credit reduces the bill. Purchasing always shows the original evidence. The longer service desk queue is a separate 600-ticket training snapshot.
+You start on Monday with $82,000 and six unpaid invoices. Three customer orders arrive each day. Ship available stock for immediate payment, buy shortages in Inventory and resolve the three supplier cases in Service desk. A corrected receipt adds stock. A supplier credit reduces the bill. Purchasing always shows the original evidence. The same three open ticket IDs feed Purchasing, Finance, Forecasting and Service reports. Open a ticket, review its PO, select the verifying team and return to apply the fix. Each fix takes two working hours. All three start Monday morning and a day contains eight working hours. These are scenario assumptions, not observed durations.
 
 End day carries unshipped orders forward. Finish week freezes outstanding work in the Friday report. Export the Finance CSV before restarting or reloading. State lives in this tab only. The prior five points in the cash chart are illustrative. The operating model omits tax, overhead, transit time and credit terms. Ending cash is not profit.
 
@@ -30,3 +30,9 @@ Run `node tests/enterprise.cjs` from the repository root for a complete and inco
 Open [operations.ipynb](operations.ipynb) in Jupyter with Python 3.10 or newer. Keep orders.csv, match.sql and tickets.csv beside the notebook when running outside the repository. Place asteron-ledger.csv in the working directory for a transaction-by-transaction cash check.
 
 For a separate delivery study, attach [Olist on Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) or supply olist_orders_dataset.csv. Run the helper cell and last cell for Olist alone. The preview uses the first 2,000 data rows of the [Olist order file](https://github.com/olist/work-at-olist-data/blob/master/datasets/olist_orders_dataset.csv), blob 8133513ba3bcf576837c47aedd7fd81c5bb110fc. Of 1,946 eligible delivered orders, 128 arrived after the estimated calendar date. File order can vary. This sample is neither random nor a performance measure for Asteron. No third-party order records are redistributed.
+
+## Follow the service impact
+
+Open Service reports for the current week. Choose Supplier cases to open any of the three linked tickets by ID. Opening snapshot reproduces the original 600 rows. Current week includes completed corrections and their simulated durations. The other 597 rows remain unchanged. Use Export for the filtered selection. A local CSV import stays in the report and cannot modify the business. Reopening the report restores the current week.
+
+The historical model, downloadable Power BI project and source files always use the unchanged opening data. Run the site through HTTP so the dashboard template loads on demand.

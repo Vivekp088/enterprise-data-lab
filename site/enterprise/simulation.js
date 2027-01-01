@@ -7,7 +7,7 @@ const Sim = (() => {
     160:['Invoice import duplicated units','Verify the approved quantity with purchasing.','The supplier removes two duplicate sensors from the bill.']
   };
   function create() {
-    return {day:1, cash:82000, closed:false, log:[], shipments:[], paid:[], resolved:[],
+    return {day:1, cash:82000, closed:false, log:[], shipments:[], paid:[], resolved:[], finished:{}, verified:[], shift:0,
       stock:ledger.map(o=>o.received), due:ledger.map(o=>o.invoice_usd), sales:[]};
   }
   function demand(day){
@@ -22,6 +22,12 @@ const Sim = (() => {
     return Array.from({length:s.day},(_,i)=>demand(i+1)).flat().filter(o=>!s.shipments.includes(o.id));
   }
   const locked=(s,i)=>ledger[i].ticket_id&&!s.resolved.includes(ledger[i].ticket_id);
+  // Only the three purchase-linked rows are playable. The CSV remains immutable.
+  const elapsed=s=>s.closed?40:(s.day-1)*8+s.shift;
+  function snapshot(s,source){
+    return source.map(t=>Object.hasOwn(s.finished,t.id)?
+      {...t,status:'Resolved',hours:s.finished[t.id]}:t);
+  }
   function act(s,type,id){
     if(s.closed) return false;
     let note,delta=0;
@@ -38,9 +44,16 @@ const Sim = (() => {
       if(short<=0||short*ledger[i].unit_usd>s.cash)return false;
       delta=-short*ledger[i].unit_usd;
       s.stock[i]+=short;note='Bought '+short+' boxes of '+ledger[i].product;
+    }else if(type==='verify'){
+      const order=ledger.find(o=>o.ticket_id===id);
+      if(!id||!order||s.verified.includes(id)||s.resolved.includes(id))return false;
+      s.verified.push(id);
+      note=order.next_review+' verified PO '+order.order_id+' for #'+id;
     }else if(type==='resolve'){
       const i=ledger.findIndex(r=>r.ticket_id===id);
-      if(i<0||!locked(s,i))return false;
+      if(i<0||!locked(s,i)||!s.verified.includes(id))return false;
+      s.shift+=2;
+      s.finished[id]=elapsed(s);
       s.resolved.push(id);
       if(id===123)s.stock[i]+=ledger[i].billed-ledger[i].received;
       else s.due[i]-=ledger[i].unsupported_usd;
@@ -51,11 +64,11 @@ const Sim = (() => {
       delta=-s.due[i];s.due[i]=0;s.paid.push(id);note='Paid PO '+id+' · '+ledger[i].supplier;
     }else if(type==='close'){
       if(s.day===5){s.closed=true;note='Friday closed'}
-      else {note='Started day '+(++s.day)}
+      else {s.shift=0;note='Started day '+(++s.day)}
     }else return false;
     s.cash+=delta;
     s.log.push({day:s.day,note,delta,balance:s.cash});
     return true;
   }
-  return {create,act,demand,pending,locked,tasks};
+  return {elapsed,snapshot,create,act,demand,pending,locked,tasks};
 })();
