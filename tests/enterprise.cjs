@@ -23,6 +23,7 @@ assert.equal(s.stock[2],320);
 assert.equal(s.due[0],45000);
 assert.equal(s.due[4],20000);
 for(let day=1;day<=5;day++){
+  if(day===2||day===4){assert(Sim.act(s,'staff',day));blocked('staff',day)}
   for(const o of ledger) Sim.act(s,'restock',o.order_id);
   for(const o of Sim.pending(s)){
     assert(Sim.act(s,'ship',o.id));
@@ -36,7 +37,7 @@ assert(s.closed);
 blocked('close');
 assert.equal(s.sales.length,15);
 assert.equal(s.paid.length,6);
-assert.equal(s.cash,123643);
+assert.equal(s.cash,123163);
 let cash=82000;
 for(const e of s.log){
   cash+=e.delta;
@@ -66,3 +67,21 @@ Sim.act(next,'resolve',160);
 assert.equal(next.finished[160],10);
 assert.equal(desk.metrics(Sim.snapshot(next,source)).misses,before.misses+1);
 console.log('Ticket changes, deadlines and snapshot isolation passed.');
+const fit=require('../site/enterprise/science')(source);
+assert.deepEqual([fit.train.length,fit.test.length],[371,174]);
+assert.equal(fit.score(fit.test,'ridge').mae.toFixed(5),'5.71057');
+const risk=fit.classification(fit.test,0.25);
+assert.deepEqual([risk.tp,risk.fp,risk.fn,risk.tn],[23,38,20,93]);
+assert.equal(risk.auc.toFixed(5),'0.66270');
+const jobs=source.filter(t=>t.hours===null);
+assert.equal(fit.simulate(jobs,0).counts.length,2000);
+assert(fit.simulate(jobs,4).avg<fit.simulate(jobs,0).avg);
+const shift=Sim.create();
+assert.equal(Sim.capacity(shift).limit,2);
+assert(Sim.act(shift,'staff',1));
+assert(!Sim.act(shift,'staff',1));
+assert.equal(Sim.capacity(shift).limit,4);
+assert.equal(Sim.income(shift).profit,-720);
+assert.equal(Sim.income(s).fixed,2400);
+assert.equal(Sim.income(s).extra,480);
+console.log('Model metrics, simulation, staffing and income checks passed.');

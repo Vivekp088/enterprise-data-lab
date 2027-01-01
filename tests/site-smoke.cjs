@@ -8,6 +8,8 @@ const pw = require("playwright"),
     args: process.env.TEST_BROWSER === "webkit" ? [] : ["--no-sandbox"],
   });
   try {
+    require("./enterprise.cjs");
+    await require("./model-browser.cjs")(b);
     {
       const assert = require("node:assert/strict");
       const p = await b.newPage({ viewport: { width: 320, height: 740 } });

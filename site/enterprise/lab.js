@@ -80,37 +80,3 @@ function support(){
 }
 el('priority').onchange=support;
 
-function model(){
-  const resolved=tickets.filter(t=>t.status==='Resolved');
-  const train=resolved.filter(t=>t.month<'2026-05'),test=resolved.filter(t=>t.month>='2026-05');
-  const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
-  const x=mean(train.map(t=>t.target)),y=mean(train.map(t=>t.hours));
-  const slope=mean(train.map(t=>(t.target-x)*(t.hours-y)))/mean(train.map(t=>(t.target-x)**2));
-  const predictions={
-    base:()=>y,
-    line:t=>y+slope*(t.target-x),
-    group:t=>{
-      const bucket=train.filter(u=>u.priority===t.priority&&u.queue===t.queue);
-      return bucket.length?mean(bucket.map(u=>u.hours)):y;
-    }
-  };
-  const key=el('method').value, predict=predictions[key];
-  const error=f=>mean(test.map(t=>Math.abs(t.hours-f(t))));
-  const score=error(predict),delta=score-error(predictions.base);
-  const description={line:'A straight line estimates hours from the priority deadline.',group:'Each queue and priority pair uses its own average. Unseen pairs use the overall average.',base:'Every ticket receives the same training average.'};
-  el('result').innerHTML=`<h3>${score.toFixed(2)} hours average absolute error</h3>
-    <p>${description[key]} ${delta?Math.abs(delta).toFixed(2)+' hours '+(delta<0?'lower':'higher')+' error than the overall mean.':''} ${train.length} training tickets · ${test.length} test tickets.</p>`;
-  const subset=test.slice(0,24),max=Math.ceil(Math.max(...subset.map(t=>Math.max(t.hours,...Object.values(predictions).map(f=>f(t)))))/8)*8;
-  const px=i=>45+i*25.2,py=v=>203-180*v/max;
-  const points=f=>subset.map((t,i)=>px(i)+','+py(f(t))).join(' ');
-  el('plot').innerHTML=Array.from({length:5},(_,i)=>`<path stroke="#d7dfed" d="M45 ${py(max*i/4)}H625"/><text x="3" y="${py(max*i/4)+5}">${max*i/4}</text>`).join('')+
-    `<polyline points="${points(t=>t.hours)}" stroke="#174bcc" stroke-width="3" fill="none"/>
-    <polyline points="${points(predict)}" stroke="#af500b" stroke-width="3" stroke-dasharray="7 4" fill="none"/>`+
-    subset.map((t,i)=>`<circle cx="${px(i)}" cy="${py(t.hours)}" r="4" fill="#174bcc"><title>Ticket #${t.id} · ${t.hours}h actual · ${predict(t).toFixed(1)}h estimated</title></circle>`).join('');
-  el('caption').textContent='First 24 test tickets in ID order. Solid blue shows actual hours. Dashed orange shows estimates. The score uses the full test set.';
-  el('forecast').innerHTML='<h3>Supplier case estimates</h3>'+caseOrders.map(o=>{
-    const t=liveRows().find(t=>t.id===o.ticket_id);
-    return entry('#'+t.id+' · '+t.queue,predict(t).toFixed(1)+'h estimated · '+(t.hours===null?'Open':t.hours+'h actual'),caseLink(t.id));
-  }).join('');
-}
-el('method').onchange=model;

@@ -37,7 +37,7 @@ function refresh(){
   const s=state,work=Sim.pending(s),tasks=openTasks();
   const outstanding=total(s.due),revenue=total(s.sales,o=>o.amount);
   const priority=tasks.length?['support',tasks.length+(tasks.length===1?' supplier ticket':' supplier tickets'),'Check delivery records before paying bills.']:
-    work.length?['sales','Ship open orders','Collect customer payments.']:
+    work.length?['sales',Sim.capacity(s).limit===Sim.capacity(s).used?'Check dispatch capacity':'Ship open orders',Sim.capacity(s).limit===Sim.capacity(s).used?'Book another shift if available or carry orders forward.':'Collect customer payments.']:
     outstanding?['finance','Settle supplier invoices','Review the matched balances.']:null;
   const card=(key,name,value,note)=>`<a class="stat" href="#${key}"><span>${name} <i>→</i></span><b>${value}</b><span>${note}</span></a>`;
   const done=s.closed;
@@ -49,6 +49,7 @@ function refresh(){
     ${card('sales','Sales collected',usd(revenue),s.sales.length+' of '+s.day*3+' orders shipped')}
     ${card('finance','Supplier balances',usd(outstanding),6-s.paid.length+' unpaid invoices')}
     ${card('support','Open cases',tasks.length,'Linked to purchase orders')}</div>
+    <a class="impact lablink" href="#model">Compare forecasts and simulate the ${ServiceDesk.metrics(liveRows()).open} open tickets →</a>
     <div class="split"><article><div class="between"><h3>Cash balance</h3>${link('finance','Finance')}</div>
     <span class="muted">Last week and this week · USD</span>${cashChart()}</article>
     <article class="focus"><small>${done?'Friday close':'Your next move'}</small>
@@ -56,10 +57,12 @@ function refresh(){
     <p>${done?work.length+' unshipped orders. '+usd(outstanding)+' still owed. Cash changed by '+usd(s.cash-82000)+' this week.':priority?priority[2]:'End the day to move forward.'}</p>
     ${!done&&priority?link(priority[0],'Open '+({support:'service desk',sales:'sales orders',finance:'finance'})[priority[0]]):link('finance','Review ledger')}
     <div class="progress">Invoices settled <b>${s.paid.length} / 6</b></div><progress value="${s.paid.length}" max="6" aria-label="Invoices settled"></progress></article></div>
-    <article><div class="between"><h3>Orders to ship</h3>${link('sales','View orders')}</div>
+    <article><div class="between"><h3>Orders to ship · ${Sim.capacity(s).limit-Sim.capacity(s).used} slots left</h3>${link('sales','View orders')}</div>
     ${work.slice(0,3).map(o=>entry(o.client,ledger[o.sku].product+' · '+o.units+' boxes','<b>'+usd(o.amount)+'</b>')).join('')||'<p>All current orders have shipped.</p>'}</article>`;
-  el('sales').innerHTML=heading('Sales orders','Ship from available stock. Customers pay immediately in this simulation.')+link('stock','Replenish short stock')+
-    '<article><h3>Awaiting shipment</h3>'+ (work.map(o=>entry(o.client+' · SO '+o.id,days[o.day-1]+' · '+ledger[o.sku].product+' · '+o.units+' boxes · '+usd(o.amount),action('ship',o.id,s.stock[o.sku]<o.units?'Short stock':'Ship order',done||s.stock[o.sku]<o.units))).join('')||'No orders waiting.')+'</article><article><h3>Shipped this week</h3>'+ (s.sales.map(o=>entry(o.client+' · SO '+o.id,days[o.shipped-1]+' · '+o.units+' boxes',usd(o.amount))).join('')||'No sales yet.')+'</article>';
+  const full=Sim.capacity(s).used>=Sim.capacity(s).limit;
+  el('sales').innerHTML=heading('Sales orders','Ship from available stock. Customers pay immediately in this simulation.')+link('stock','Replenish short stock')+dispatchView()+
+    '<article><h3>Awaiting shipment</h3>'+ (work.map(o=>entry(o.client+' · SO '+o.id,days[o.day-1]+' · '+ledger[o.sku].product+' · '+o.units+' boxes · '+usd(o.amount),action('ship',o.id,full?'Shift full':s.stock[o.sku]<o.units?'Short stock':'Ship order',done||full||s.stock[o.sku]<o.units))).join('')||'No orders waiting.')+'</article><article><h3>Shipped this week</h3>'+ (s.sales.map(o=>entry(o.client+' · SO '+o.id,days[o.shipped-1]+' · '+o.units+' boxes',usd(o.amount))).join('')||'No sales yet.')+'</article>';
+  el('sales').insertAdjacentHTML('beforeend',staffing());
   el('stock').innerHTML=heading('Inventory','Buy only the shortage at the original price. Restocks arrive immediately and debit cash.')+
     '<article>'+ledger.map((o,i)=>{
       const need=total(work.filter(w=>w.sku===i),w=>w.units);
@@ -71,9 +74,18 @@ function refresh(){
     '<article><div class="between"><h3>Accounts payable</h3>'+link('orders','Original documents')+'</div>'+ledger.map((o,i)=>entry(o.supplier+' · PO '+o.order_id,usd(s.due[i])+' due',
     Sim.locked(s,i)?caseLink(o.ticket_id):action('pay',o.order_id,!s.due[i]?'Paid':s.cash<s.due[i]?'Low cash':'Pay invoice',done||!s.due[i]||s.cash<s.due[i]))).join('')+
     '</article><article><div class="between"><h3>Activity ledger</h3>'+action('export',0,'Export CSV')+'</div>'+activity(100)+'</article>';
-  orders();support();model();renderDesk();
+  el('finance').insertAdjacentHTML('beforeend',financialView());
+  orders();support();renderDesk();
   const m=ServiceDesk.metrics(liveRows());
   const within=liveRows().filter(t=>s.resolved.includes(t.id)&&t.hours<=t.target).length;
+  if(done){
+    const ontime=s.sales.filter(o=>o.shipped===o.day).length;
+    el('home').insertAdjacentHTML('afterbegin',`<article class="handoff"><small>Friday · Management review</small>
+      <h3>${usd(Sim.income(s).profit)} operating profit</h3>
+      <p>${ontime} of 15 orders shipped on the requested day. ${within} of 3 supplier tickets met target. ${s.overtime.length} extra shifts cost ${usd(s.overtime.length*240)}.</p>
+      <p>${ontime<15?'Review Tuesday and Thursday capacity before accepting another rush order.':'Every order shipped on time.'} ${within<3?'Prioritize the four-hour invoice ticket on Monday.':'All supplier deadlines met.'}</p>
+      <button data-replay>Replay week</button> ${link('finance','Review statement')}</article>`);
+  }
   el('home').insertAdjacentHTML('beforeend',`<article class="handoff"><div class="between"><h3>Supplier cases</h3>${link('reports','Service reports')}</div>
     <p>${s.resolved.length} of 3 resolved · ${within} on time · ${usd(total(tasks,o=>o.unsupported_usd))} in question</p>
     ${caseOrders.map(o=>entry('#'+o.ticket_id+' · '+Sim.tasks[o.ticket_id][0],o.priority+' · PO '+o.order_id+' · '+caseStatus(o.ticket_id),caseLink(o.ticket_id,'Review'))).join('')}
@@ -81,20 +93,23 @@ function refresh(){
 }
 function navigate(){
   const id=location.hash.slice(1);
-  if(id==="reports")mountReport();
+  if(id==='reports')mountReport();
+  if(id==='sql')runQuery();
   if(id==='support')renderDesk();
-  const active=Array.from(document.querySelectorAll('main>section')).find(n=>n.id===id)||el('home');
+  const active=Array.from(document.querySelectorAll('main>section')).find(n=>n.id===id)||el('model');
   for(const section of document.querySelectorAll('main>section'))section.hidden=section!==active;
   for(const a of document.querySelectorAll('nav a')){
     if(a.hash==='#'+active.id){a.setAttribute('aria-current','page');a.scrollIntoView({block:'nearest',inline:'nearest'})}
     else a.removeAttribute('aria-current');
   }
+  if(active.id==='model')model();
   document.title=active.querySelector('h1,h2').innerText+' · Enterprise Data Lab';
   el('status').textContent='';
   window.scrollTo(0,0);
   if(id==='orders')el('rows').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 document.addEventListener('click',e=>{
+  if(e.target.closest('[data-replay]'))el('reset').click();
   const target=e.target.closest('[data-case],[data-po]');
   if(target){
     if(target.dataset.case){selectedCase=Number(target.dataset.case);renderDesk()}
@@ -140,7 +155,7 @@ function renderDesk(){
     ${caseOrders.map(r=>`<button aria-pressed="${r===o}" data-case="${r.ticket_id}"><span class="level ${r.priority}">${r.priority}</span> #${r.ticket_id} · ${r.queue}<strong>${Sim.tasks[r.ticket_id][0]}</strong><span>${caseStatus(r.ticket_id)}</span></button>`).join('')}</div>
     <article class="case"><small>Case #${id} · ${t.target}h target</small><h3>${title}</h3>
       <div class="impact">${o.supplier} · ${fixed?'Reconciled':impact}</div>
-      <p><b>${id===160?'Accounts payable':'Warehouse team'}</b><br>${messages[id]}</p>
+      <p class="caseForecast">Intake estimates · ${lab.models.ridge(t).toFixed(1)}h · ${(100*lab.risk(t)).toFixed(0)}% late risk <br><a href="#model">Explore models →</a></p><p><b>${id===160?'Accounts payable':'Warehouse team'}</b><br>${messages[id]}</p>
       ${verified?'<p><b>'+o.next_review+' confirmed</b><br>'+outcome+'</p>':'<p><b>Next step</b><br>'+step+' Open the order and choose the right team to verify it.</p>'}
       <div class="between">${doc}${fixed?link('finance',s.paid.includes(o.order_id)?'View payment':'Pay '+usd(s.due[i])):s.closed?'Week closed':verified?action('resolve',id,'Apply fix · 2h'):'Awaiting verification'}</div>
       ${fixed?'<p class="impact">'+caseStatus(id)+' · '+(id===123?'30 boxes added':'Invoice reduced by '+usd(o.unsupported_usd))+'</p>':''}

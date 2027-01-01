@@ -7,7 +7,7 @@ const Sim = (() => {
     160:['Invoice import duplicated units','Verify the approved quantity with purchasing.','The supplier removes two duplicate sensors from the bill.']
   };
   function create() {
-    return {day:1, cash:82000, closed:false, log:[], shipments:[], paid:[], resolved:[], finished:{}, verified:[], shift:0,
+    return {day:1, cash:82000, closed:false, log:[], shipments:[], paid:[], resolved:[], finished:{}, verified:[], shift:0, overtime:[],
       stock:ledger.map(o=>o.received), due:ledger.map(o=>o.invoice_usd), sales:[]};
   }
   function demand(day){
@@ -28,10 +28,27 @@ const Sim = (() => {
     return source.map(t=>Object.hasOwn(s.finished,t.id)?
       {...t,status:'Resolved',hours:s.finished[t.id]}:t);
   }
+  function capacity(s){
+    const scanner=s.day===1&&!s.resolved.includes(109);
+    const limit=[0,scanner?2:3,2,4,2,4][s.day];
+    const note=['',scanner?'Scanner outage · fix #109 to recover one slot':'Scanner online','One dispatcher out sick','Full warehouse crew','Carrier pickup moved earlier','Extra Friday pickup'][s.day];
+    const added=s.overtime.includes(s.day);
+    return {limit:limit+(added?2:0),used:s.sales.filter(o=>o.shipped===s.day).length,note,added};
+  }
+  function income(s){
+    const revenue=s.sales.reduce((v,o)=>v+o.amount,0);
+    const cost=s.sales.reduce((v,o)=>v+o.units*ledger[o.sku].unit_usd,0);
+    const fixed=480*s.day,extra=240*s.overtime.length;
+    return {revenue,cost,gross:revenue-cost,fixed,extra,profit:revenue-cost-fixed-extra};
+  }
   function act(s,type,id){
     if(s.closed) return false;
     let note,delta=0;
-    if(type==='ship'){
+    if(type==='staff'){
+      if(id!==s.day||capacity(s).added||s.cash<240)return false;
+      s.overtime.push(s.day);delta=-240;note='Booked an extra dispatch shift';
+    }else if(type==='ship'){
+      if(capacity(s).used>=capacity(s).limit)return false;
       const o=pending(s).find(t=>t.id===id);
       if(!o||o.units>s.stock[o.sku])return false;
       s.stock[o.sku]-=o.units;s.shipments.push(id);
@@ -70,5 +87,5 @@ const Sim = (() => {
     s.log.push({day:s.day,note,delta,balance:s.cash});
     return true;
   }
-  return {elapsed,snapshot,create,act,demand,pending,locked,tasks};
+  return {capacity,income,elapsed,snapshot,create,act,demand,pending,locked,tasks};
 })();
