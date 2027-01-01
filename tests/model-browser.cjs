@@ -6,6 +6,36 @@ module.exports=async function checkLab(browser){
   p.on('pageerror',e=>errors.push(e.message));
   const fits=async name=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name);
   await p.goto(new URL('enterprise/',process.env.BI_URL||'http://127.0.0.1:8765/').href);
+  await p.waitForSelector('#teamBars button');
+  assert.equal(await p.locator('#teamBars button').count(),10);
+  await p.selectOption('#hub','1');
+  await p.selectOption('#fy','2');
+  await p.click('[data-team="IT"]');
+  assert.match(await p.innerText('#teamInfo'),/Unresolved supplier cases/);
+  const baseline=await p.innerText('#estimate');
+  await p.locator('#planning input').first().press('ArrowRight');
+  assert.notEqual(await p.innerText('#estimate'),baseline);
+  await p.click('#baseline');
+  assert.equal(await p.innerText('#estimate'),baseline);
+  await p.click('#company a[href="#book"]');
+  await p.waitForSelector('#bookScope:visible');
+  assert.match(await p.innerText('#bookScope'),/FY25 · South/);
+  for(const [i,expected] of ['Margin','Warehouse','reconcile'].entries()){
+    await p.locator('#cells button').nth(i).click();
+    await p.locator('#cells pre').nth(i).filter({hasText:expected}).waitFor();
+  }
+  await p.locator('#cells textarea').first().fill('print(19 * 23)');
+  await p.locator('#cells textarea').first().press('Shift+Enter');
+  await p.locator('#cells pre').first().filter({hasText:'437'}).waitFor();
+  const [nb]=await Promise.all([p.waitForEvent('download'),p.click('#saveBook')]);
+  const book=JSON.parse(require('fs').readFileSync(await nb.path(),'utf8'));
+  assert.equal(book.cells.length,4);
+  await p.click('#book a[href="#company"]');
+  await p.click('#company a[data-query]');
+  await p.waitForSelector('#sqlResults td');
+  assert.equal(await p.locator('#sqlResults td').count(),40);
+  await p.click('#menu');
+  await p.click('nav a[href="#home"]');
   await p.waitForSelector('#home .focus');
   assert.match(await p.innerText('#home'),/52 sensors/);
   const go=async id=>{
@@ -21,7 +51,7 @@ module.exports=async function checkLab(browser){
   assert(await p.isHidden('#routes'));
   for(const width of [320,390,768,1024,1440]){
     await p.setViewportSize({width,height:800});
-    for(const id of ['sales','stock','finance','orders','support','reports','data','model','sql','profit','engineering','home']){
+    for(const id of ['company','book','sales','stock','finance','orders','support','reports','data','model','sql','profit','engineering','home']){
       await go(id);
       if(id==='reports')await p.getByRole('button',{name:'Supplier cases'}).waitFor();
       if(id==='sql')await p.waitForSelector('#sqlResults td');

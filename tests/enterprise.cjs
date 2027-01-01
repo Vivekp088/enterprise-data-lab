@@ -104,3 +104,16 @@ for(const k of [4,5,9])for(const dim of [1,2])for(const width of [3,12]){
   assert(c.bars.every((b,j)=>!j||b.v<=c.bars[j-1].v));
  }
 }
+
+const company=require('node:vm').runInNewContext(['history','company'].map(n=>fs.readFileSync('site/enterprise/'+n+'.js','utf8')).join('\n')+';Company');
+assert.equal(company.budgets.length,1921);
+for(let y=0;y<4;y++)for(let h=-1;h<4;h++){
+ const {year,departments,months}=company.snapshot(y,h);
+ assert.equal(departments.length,10);
+ assert.equal(departments.reduce((s,r)=>s+r[1],0),year[5]);
+ assert.equal(company.plan(year,0,0,0),year[6]);
+ assert.equal(company.plan(year,10,0,0),Math.round(year[6]+year[2]*.1));
+ assert(company.evaluate(months.map(r=>r[6])).every(m=>Number.isFinite(m.mae)&&m.pred.length===12));
+}
+assert.equal(company.evaluate(Array.from({length:48},(_,i)=>10+2*i))[1].mae,0);
+console.log('20 department budget scopes, scenarios and profit backtests passed.');

@@ -109,6 +109,9 @@ el('predCSV').onclick=()=>{
 };
 
 const queries={
+ 'Department budget':`SELECT department, SUM(allocated) AS overhead,
+ SUM(budget) AS plan, SUM(allocated-budget) AS variance
+ FROM departmental GROUP BY department ORDER BY overhead DESC`,
  'Regional profit':`SELECT CAST(substr(period,1,4) AS INTEGER)
  + (substr(period,6,2) >= '07') AS fiscal_year, region,
  SUM(profit) AS operating_profit,
@@ -140,7 +143,7 @@ FROM tickets GROUP BY queue`
 };
 function sqlTables(){
   return {
-    monthly:Profit.table,
+    monthly:Profit.table,departmental:Company.budgets,
     tickets:[['id','queue','priority','status','hours','target','risk'],...liveRows().map(t=>[t.id,t.queue,t.priority,t.status,t.hours,t.target,lab.risk(t)])],
     suppliers:[['po','supplier','product','ticket','stock','due','ordered','received','billed','unit_usd','case_status'],...ledger.map((o,i)=>[o.order_id,o.supplier,o.product,o.ticket_id||null,state.stock[i],state.due[i],o.ordered,o.received,o.billed,o.unit_usd,!o.ticket_id?"Matched":state.resolved.includes(o.ticket_id)?"Resolved":"Open"])],
     predictions:[['id','queue','actual','linear','ridge','late','risk'],...lab.test.map(t=>[t.id,t.queue,t.hours,lab.models.line(t),lab.models.ridge(t),+(t.hours>t.target),lab.risk(t)])],

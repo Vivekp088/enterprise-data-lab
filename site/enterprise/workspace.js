@@ -137,12 +137,14 @@ function navigate(event){
     runQuery();
   }
   if(id==='support')renderDesk();
-  const active=Array.from(document.querySelectorAll('main>section')).find(n=>n.id===id)||el('home');
+  const active=Array.from(document.querySelectorAll('main>section')).find(n=>n.id===id)||el('company');
   for(const section of document.querySelectorAll('main>section'))section.hidden=section!==active;
   for(const a of document.querySelectorAll('nav a')){
     if(a.hash==='#'+active.id){a.setAttribute('aria-current','page');if(menu.offsetWidth===0)a.scrollIntoView({block:'nearest',inline:'nearest'})}
     else a.removeAttribute('aria-current');
   }
+  if(active.id==='company')Company.draw();
+  if(active.id==='book')Workbook.open();else Workbook.stop('Stopped.');
   if(active.id==='model'){
     const t=tickets.find(row=>row.id===riskCase);
     el('caseContext').innerHTML=t?`<div class="insight"><b>Ticket #${t.id} · ${t.queue} · ${t.priority}</b><br>The intake model estimated ${(100*lab.risk(t)).toFixed(1)}% risk of missing the ${t.target}h target. The alert threshold determines who gets flagged. Your timing determines the outcome. ${caseLink(t.id,'Return to case')}</div>`:'';
@@ -195,7 +197,7 @@ el('guide').onclick=()=>el('help').showModal();
 el('reset').onclick=()=>{el('confirm').returnValue='';el('confirm').showModal()};
 el('confirm').onclose=()=>{if(el('confirm').returnValue==='yes'){state=Sim.create();riskCase=null;selectedCase=160;selectedPO=null;el('scope').value='all';el('priority').value='all';refresh();location.hash='home';navigate()}};
 window.addEventListener('hashchange',navigate);
-Profit.init();refresh();navigate();
+Company.init();Profit.init();refresh();navigate();
 
 function caseStatus(id){
   const t=tickets.find(t=>t.id===id), h=state.finished[id],left=t.target-Sim.elapsed(state);

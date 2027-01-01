@@ -4,18 +4,18 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Asteron Supply · Enterprise Data Lab</title>
 <link rel="stylesheet" href="lab.css">
-</head>
+<link rel="stylesheet" href="company.css"></head>
 <body>
 <a class="skip" href="#content">Skip to workspace</a>
 <aside>
-<div class="mast"><a href="#home" class="brand"><span class="logo" aria-hidden="true"></span>Enterprise Data Lab</a><button id="menu" aria-expanded="false" aria-controls="routes">Menu</button></div>
-<nav id="routes" aria-label="Workspace"><small>Operations</small><a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z"/></svg>Overview</a>
+<div class="mast"><a href="#company" class="brand"><span class="logo" aria-hidden="true"></span>Enterprise Data Lab</a><button id="menu" aria-expanded="false" aria-controls="routes">Menu</button></div>
+<nav id="routes" aria-label="Workspace"><small>Company</small><a href="#company"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21H21M5 21V12H9V21M10 21V7H14V21M15 21V3H19V21"/></svg>Dashboard</a><a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z"/></svg>Weekly simulation</a><small>Operations</small>
 <a href="#sales"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H6L9 16H19L22 8H7M9 20H10M18 20H19"/></svg>Sales orders</a>
 <a href="#stock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7L12 2L21 7V17L12 22L3 17ZM3 7L12 12L21 7M12 12V22M7 5L16 10"/></svg>Inventory</a>
 <a href="#orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2H18V22L15 20L12 22L9 20L6 22ZM9 7H15M9 11H15M9 15H12"/></svg>Purchasing</a>
 <a href="#finance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8L12 3L21 8ZM6 11V18M12 11V18M18 11V18M3 21H21"/></svg>Finance</a>
 <a href="#support"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V11A9 9 0 0121 11V17H17V12H21M3 12H7V17H3ZM20 17Q20 21 13 21"/></svg>Service desk</a>
-<small>Analysis</small><a href="#profit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4V20M21 4V20M3 7C11 7 13 17 21 17M3 16C11 16 13 6 21 6"/></svg>Profit explorer</a><a href="#sql"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6L2 12L8 18M16 6L22 12L16 18M14 3L10 21"/></svg>SQL studio</a><a href="#reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3V21H22M8 16V12M13 16V6M18 16V9"/></svg>Service reports</a>
+<small>Analysis</small><a href="#profit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4V20M21 4V20M3 7C11 7 13 17 21 17M3 16C11 16 13 6 21 6"/></svg>Profit explorer</a><a href="#reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3V21H22M8 16V12M13 16V6M18 16V9"/></svg>Service reports</a><small>Data lab</small><a href="#book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3H20V21H5ZM3 8H7M3 16H7M11 8L15 12L11 16"/></svg>Python notebook</a><a href="#sql"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6L2 12L8 18M16 6L22 12L16 18M14 3L10 21"/></svg>SQL studio</a>
 <a href="#model"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3V21H22M6 16L11 10L15 13L21 5M16 5H21V10"/></svg>Data science</a><small>Resources</small><a href="#data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6A8 3 0 1019.99 6A8 3 0 104 6M4 6V18A8 3 0 0020 18V6M4 12A8 3 0 0020 12"/></svg>Data library</a>
 <a href="#engineering"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H21V20H3ZM7 12L11 15L17 8"/></svg>Data checks</a></nav>
 <div class="person"><b>AS</b><div>Asteron Supply<span>Operations manager</span></div></div>
@@ -24,7 +24,34 @@
 <header><div><strong>Asteron Supply</strong><span class="tag">Simulation</span></div>
 <div><button id="guide">Quick guide</button><button id="reset">Restart week</button></div></header>
 <div id="status" role="status"></div>
-<section id="home"></section>
+<section id="company" hidden>
+<div class="heading"><div><small>Asteron Supply · Historical simulation</small><h1>Company performance</h1></div><a class="go runWeek" href="#home">Run the week →</a></div>
+<p>Explore four years of simulated sales. Follow the money into each department or try a pricing decision. Fiscal years end in June.</p>
+<div class="scopeBar"><label>Fiscal year<select id="fy"><option value="3">FY26</option><option value="2">FY25</option><option value="1">FY24</option><option value="0">FY23</option></select></label><label>Region<select id="hub"><option value="-1">All regions</option><option value="0">Northeast</option><option value="1">South</option><option value="2">Midwest</option><option value="3">West</option></select></label><a class="more" href="#book">Analyze in Python →</a></div>
+<div id="businessKpi" aria-live="polite"></div>
+<div class="pair">
+<article><div class="between"><h3>Monthly results</h3><select id="seriesMetric" aria-label="Monthly results metric"><option value="6">Profit</option><option value="2">Revenue</option></select></div><div id="monthBars"></div><p id="monthDetail" aria-live="polite"></p></article>
+<article><small>Operating statement · USD</small><h3>From revenue to profit</h3><div id="bridge"></div><a class="more" href="#profit">Explore regional profit share →</a></article>
+</div>
+<article><small>10 departments · 250 employees</small><h2>Where does overhead go?</h2><p>Select a team to see its budget and current work. Allocations use fixed percentages of recorded overhead. The plan assumes $75,000 per hub each month.</p>
+<div class="pair"><div id="teamBars"></div><div id="teamInfo" aria-live="polite"></div></div>
+<div class="files"><button id="budgetCSV">Department CSV ↓</button><a href="#sql" data-query="Department budget">Audit all periods in SQL →</a><a href="#engineering">Data checks →</a></div></article>
+<article><small>Decision simulator</small><h2>What if costs change?</h2>
+<div class="pair"><div id="planning">
+<label>Price change<input type="range" value="0" min="-15" max="15"><output>0%</output></label>
+<label>Order volume<input type="range" value="0" min="-30" max="30"><output>0%</output></label>
+<label>Freight rate<input type="range" value="0" min="-30" max="30"><output>0%</output></label></div>
+<div id="estimate" aria-live="polite"></div></div>
+<p>Unit costs, product mix and overhead stay fixed. Price and volume move independently. This scenario leaves the weekly ledger unchanged.</p>
+<div class="files"><button id="baseline">Reset assumptions</button><button id="brief" class="go">Download management review ↓</button></div></article>
+<article id="validation"></article>
+</section>
+<section id="book" hidden><small>Data lab · Python 3 subset</small><h1>Python notebook</h1>
+<p>Run editable Python in your browser with Skulpt. Each cell runs independently on the selected company data. For full Python packages, export the notebook to Jupyter.</p>
+<div class="scopeBar"><strong id="bookScope"></strong><a href="#company" class="more">Change data →</a><button id="saveBook">Export .ipynb ↓</button></div>
+<p>Use <code>sales</code> for monthly records and <code>teams</code> for department totals. Press Shift + Enter to run. Edits last until reload. Only run code you trust.</p>
+<div id="cells"></div></section>
+<section id="home" hidden></section>
 <section id="sales" hidden></section>
 <section id="stock" hidden></section>
 <section id="finance" hidden></section>
@@ -127,8 +154,8 @@
 
 <footer>Enterprise Data Lab · Vivek Patel · Simulated transactions · No SAP connection</footer>
 </main>
-<dialog id="help"><h2>Analyze Asteron Supply</h2><p>You run a small distributor for five days. Start with a customer order or investigate an unexpected supplier charge. Open the evidence behind a decision to see the SQL, reporting or predictive model involved. Ship sales orders to collect payment, investigate three supplier discrepancies and settle invoices before Friday closes.</p><p>Start with the most urgent ticket. Check the documents, choose who should verify them and apply the correction. Each fix takes two working hours. Ending a day advances the clock to the next eight-hour shift. Compare the original documents under Purchasing with your current balance under Finance.</p><p>Each day brings three orders. Check Sales orders for staffing constraints, or add an extra shift. Payroll and overhead accrue at $480 per day. Unfinished work rolls forward. Friday’s report shows what shipped, what was paid and what is still at risk. Progress lasts until you reload or restart.</p><form method="dialog"><button class="go">Got it</button></form></dialog>
+<dialog id="help"><h2>Analyze Asteron Supply</h2><p>Use Dashboard for historical results and pricing scenarios. Open Python notebook to work with the selected year and region. In Weekly simulation, you run a small distributor for five days. Start with a customer order or investigate an unexpected supplier charge. Open the evidence behind a decision to see the SQL, reporting or predictive model involved. Ship sales orders to collect payment, investigate three supplier discrepancies and settle invoices before Friday closes.</p><p>Start with the most urgent ticket. Check the documents, choose who should verify them and apply the correction. Each fix takes two working hours. Ending a day advances the clock to the next eight-hour shift. Compare the original documents under Purchasing with your current balance under Finance.</p><p>Each day brings three orders. Check Sales orders for staffing constraints, or add an extra shift. Payroll and overhead accrue at $480 per day. Unfinished work rolls forward. Friday’s report shows what shipped, what was paid and what is still at risk. Progress lasts until you reload or restart.</p><form method="dialog"><button class="go">Got it</button></form></dialog>
 <dialog id="confirm"><h2>Restart the week?</h2><p>All simulated transactions will be cleared.</p><form method="dialog"><button value="no">Cancel</button> <button value="yes" class="go">Restart week</button></form></dialog>
 <script src="../engine.js"></script><script src="../data.js"></script><script src="ledger.js"></script><script src="../visuals.js"></script><script src="../app.js"></script><script src="lab.js"></script>
-<script src="simulation.js"></script><script src="science.js"></script><script src="studio.js"></script><script src="history.js"></script><script src="profit.js"></script><script src="workspace.js"></script>
+<script src="simulation.js"></script><script src="science.js"></script><script src="studio.js"></script><script src="history.js"></script><script src="profit.js"></script><script src="company.js"></script><script src="book.js"></script><script src="workspace.js"></script>
 </body></html>
