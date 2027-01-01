@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enterprise Data Lab · The Business, Decoded.</title>
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<header><nav aria-label="Main"><a class="brand" href="#home"><span class="logo" aria-hidden="true"></span>Enterprise Data Lab</a>
+<a href="#orders">Purchasing</a><a href="#support">Service desk</a><a href="#model">Models</a><a href="#data">Data</a></nav></header>
+<main id="home">
+<section class="hero">
+<div><small>ASTERON GLOBAL &nbsp; / &nbsp; SIMULATION 01</small>
+<h1>The business,<br><em>decoded.</em></h1>
+<p>A supplier billed us for 970 boxes of glass vials. The warehouse recorded 900. Should finance pay the invoice?</p>
+<a class="primary" href="#orders">Investigate the invoice <span>↓</span></a></div>
+<img src="warehouse.svg" alt="Illustrated warehouse with three delivery bays and a highlighted shipment">
+</section>
+<div class="strip" id="metrics"></div>
+<section id="orders">
+<small>01 &nbsp; / &nbsp; PROCUREMENT</small>
+<h2>What should we pay?</h2>
+<p>Compare the order, warehouse receipt and invoice. Each order covers one product at a fixed price per box.</p>
+<div class="workspace"><div class="list">
+<label>Invoices <select id="scope"><option value="all">All orders</option><option value="held">Needs review</option><option value="ok">Matched</option></select></label>
+<div id="rows"></div></div>
+<article id="detail" aria-live="polite"></article></div>
+</section>
+<section id="support">
+<small>02 &nbsp; / &nbsp; SERVICE DESK</small>
+<h2>Where are we missing deadlines?</h2>
+<p>Explore the original 600 simulated support tickets. Only resolved tickets count toward the service target.</p>
+<div class="board"><label>Priority <select id="priority"><option value="all">All priorities</option><option>P1</option><option>P2</option><option>P3</option></select></label>
+<div id="chart" aria-live="polite"></div>
+<details><summary>Inspect individual tickets</summary><div id="tickets"></div><button id="prev">Previous</button> <button id="next">Next</button> <span id="page"></span></details>
+<a href="../index.html">Open full service desk dashboard ↗</a></div>
+</section>
+<section id="model"><small>03 &nbsp; / &nbsp; REGRESSION LAB</small>
+<h2>How long will a ticket take?</h2>
+<p>Compare estimates with actual resolution times. Train on January through April, then test against May and June. Open tickets have no final time and are excluded.</p>
+<div class="board"><label>Estimate using <select id="method"><option value="line">Linear regression</option><option value="group">Priority and queue</option><option value="base">Overall mean</option></select></label>
+<div id="result" aria-live="polite"></div>
+<svg id="plot" viewBox="0 0 650 240" role="img" aria-label="Observed and estimated hours for the first 24 test tickets"></svg>
+<p id="caption"></p><a href="compare.m" download="compare.m">Download MATLAB comparison ↓</a></div>
+</section>
+<section id="data"><small>04 &nbsp; / &nbsp; DATA LIBRARY</small><h2>Check the numbers</h2>
+<p>Use the same source records to reproduce the exercise. The Power BI project covers service desk performance. The purchasing model runs separately in SQLite.</p>
+<div class="files"><a href="../files/tickets.csv" download="tickets.csv">Tickets · CSV ↓</a><a href="orders.csv" download="orders.csv">Orders · CSV ↓</a><a href="match.sql" download="match.sql">Matching logic · SQL ↓</a><a href="../files/PowerBI.zip" download="PowerBI.zip">Power BI · ZIP ↓</a><a href="../pipeline.html">Pipeline lab ↗</a></div>
+</section>
+<footer>Enterprise Data Lab · Vivek Patel &nbsp; / &nbsp; Synthetic data · No real payments or SAP connection</footer>
+</main>
+<script src="../engine.js"></script><script src="../data.js"></script><script src="ledger.js"></script><script src="lab.js"></script>
+</body></html>

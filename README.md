@@ -2,7 +2,15 @@
 
 [Reconcile the reporting denominator · regression guide](CONTRIBUTING.md) · [All 10 demos](https://github.com/Vivekp088/Vivekp088/blob/main/docs/case-studies.md)
 
-# Service Desk Data Lab
+# Enterprise Data Lab
+
+**The Business, Decoded.**
+
+Should finance pay for 970 boxes when receiving recorded only 900? Investigate a supplier invoice, check a linked support ticket and compare three estimates of resolution time. This exercise uses synthetic data.
+
+[Enterprise walkthrough](site/enterprise/README.md) · [Matching SQL](site/enterprise/match.sql) · [Power BI source](ServiceDesk.pbip)
+
+## Service Desk Data Lab
 
 [**Illustrated case study**](docs/case-study/README.md) · [Open demo](https://vivekp088.github.io/work/bi/pipeline.html)
 
@@ -19,7 +27,7 @@ Vivek Patel · Business intelligence · Data engineering · Database administrat
 ![SQLite](https://img.shields.io/badge/SQLite-Warehouse-003B57?logo=sqlite)
 ![Oracle](https://img.shields.io/badge/Oracle-SQL%20lab-F80000)
 ![Power BI](https://img.shields.io/badge/Power%20BI-PBIP-F2C811)
-[![Checks](https://github.com/Vivekp088/power-bi-service-desk/actions/workflows/checks.yml/badge.svg)](https://github.com/Vivekp088/power-bi-service-desk/actions/workflows/checks.yml)
+[![Checks](https://github.com/Vivekp088/enterprise-data-lab/actions/workflows/checks.yml/badge.svg)](https://github.com/Vivekp088/enterprise-data-lab/actions/workflows/checks.yml)
 
 [Architecture](docs/architecture.md) · [DBA labs](docs/database-labs.md) · [Kaggle guide](docs/kaggle.md) · [EDA notebook](notebooks/01_service_desk_eda.ipynb) · [SQL exercises](sql/analysis.sql)
 
@@ -27,7 +35,7 @@ Vivek Patel · Business intelligence · Data engineering · Database administrat
 
 Find which queue missed the most service targets. Set a goal and see exactly how many tickets separate it from the current result.
 
-[FAQ](https://vivekp088.github.io/work/bi/guide.html#faq) · [Download source](https://github.com/Vivekp088/power-bi-service-desk/archive/refs/heads/main.zip)
+[FAQ](https://vivekp088.github.io/work/bi/guide.html#faq) · [Download source](https://github.com/Vivekp088/enterprise-data-lab/archive/refs/heads/main.zip)
 
 </div>
 
