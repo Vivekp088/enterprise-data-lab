@@ -109,9 +109,7 @@ el('predCSV').onclick=()=>{
 };
 
 const queries={
- 'Department budget':`SELECT department, SUM(allocated) AS overhead,
- SUM(budget) AS plan, SUM(allocated-budget) AS variance
- FROM departmental GROUP BY department ORDER BY overhead DESC`,
+ 'Department budget':Company.departmentQuery(3,-1),
  'Regional profit':`SELECT CAST(substr(period,1,4) AS INTEGER)
  + (substr(period,6,2) >= '07') AS fiscal_year, region,
  SUM(profit) AS operating_profit,

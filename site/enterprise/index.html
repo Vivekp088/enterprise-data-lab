@@ -35,7 +35,7 @@
 </div>
 <article><small>10 departments · 250 employees</small><h2>Where does overhead go?</h2><p>Select a team to see its budget and current work. Allocations use fixed percentages of recorded overhead. The plan assumes $75,000 per hub each month.</p>
 <div class="pair"><div id="teamBars"></div><div id="teamInfo" aria-live="polite"></div></div>
-<div class="files"><button id="budgetCSV">Department CSV ↓</button><a href="#sql" data-query="Department budget">Audit all periods in SQL →</a><a href="#engineering">Data checks →</a></div></article>
+<div class="files"><button id="budgetCSV">Department CSV ↓</button><a href="#sql" data-query="Department budget">Audit selection in SQL →</a><a href="#engineering">Data checks →</a></div></article>
 <article><small>Decision simulator</small><h2>What if costs change?</h2>
 <div class="pair"><div id="planning">
 <label>Price change<input type="range" value="0" min="-15" max="15"><output>0%</output></label>
@@ -44,6 +44,7 @@
 <div id="estimate" aria-live="polite"></div></div>
 <p>Unit costs, product mix and overhead stay fixed. Price and volume move independently. This scenario leaves the weekly ledger unchanged.</p>
 <div class="files"><button id="baseline">Reset assumptions</button><button id="brief" class="go">Download management review ↓</button></div></article>
+<article><small>Product performance</small><h2>Quarterly operating margins</h2><p>Darker cells indicate higher profit per sales dollar within the selected year and region.</p><div class="plotScroll" tabindex="0"><table id="marginGrid" aria-label="Quarterly margin by product family"></table></div><p id="rangeNote"></p></article>
 <article id="validation"></article>
 </section>
 <section id="book" hidden><small>Data lab · Python 3 subset</small><h1>Python notebook</h1>
@@ -157,5 +158,5 @@
 <dialog id="help"><h2>Analyze Asteron Supply</h2><p>Use Dashboard for historical results and pricing scenarios. Open Python notebook to work with the selected year and region. In Weekly simulation, you run a small distributor for five days. Start with a customer order or investigate an unexpected supplier charge. Open the evidence behind a decision to see the SQL, reporting or predictive model involved. Ship sales orders to collect payment, investigate three supplier discrepancies and settle invoices before Friday closes.</p><p>Start with the most urgent ticket. Check the documents, choose who should verify them and apply the correction. Each fix takes two working hours. Ending a day advances the clock to the next eight-hour shift. Compare the original documents under Purchasing with your current balance under Finance.</p><p>Each day brings three orders. Check Sales orders for staffing constraints, or add an extra shift. Payroll and overhead accrue at $480 per day. Unfinished work rolls forward. Friday’s report shows what shipped, what was paid and what is still at risk. Progress lasts until you reload or restart.</p><form method="dialog"><button class="go">Got it</button></form></dialog>
 <dialog id="confirm"><h2>Restart the week?</h2><p>All simulated transactions will be cleared.</p><form method="dialog"><button value="no">Cancel</button> <button value="yes" class="go">Restart week</button></form></dialog>
 <script src="../engine.js"></script><script src="../data.js"></script><script src="ledger.js"></script><script src="../visuals.js"></script><script src="../app.js"></script><script src="lab.js"></script>
-<script src="simulation.js"></script><script src="science.js"></script><script src="studio.js"></script><script src="history.js"></script><script src="profit.js"></script><script src="company.js"></script><script src="book.js"></script><script src="workspace.js"></script>
+<script src="simulation.js"></script><script src="science.js"></script><script src="history.js"></script><script src="profit.js"></script><script src="company.js"></script><script src="studio.js"></script><script src="book.js"></script><script src="workspace.js"></script>
 </body></html>

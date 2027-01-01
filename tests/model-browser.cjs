@@ -10,6 +10,9 @@ module.exports=async function checkLab(browser){
   assert.equal(await p.locator('#teamBars button').count(),10);
   await p.selectOption('#hub','1');
   await p.selectOption('#fy','2');
+  assert.equal(await p.locator('#marginGrid td').count(),24);
+  assert.equal(await p.locator('#validation polyline').count(),3);
+  assert.equal(await p.locator('#validation tbody tr').count(),12);
   await p.click('[data-team="IT"]');
   assert.match(await p.innerText('#teamInfo'),/Unresolved supplier cases/);
   const baseline=await p.innerText('#estimate');
@@ -34,6 +37,8 @@ module.exports=async function checkLab(browser){
   await p.click('#company a[data-query]');
   await p.waitForSelector('#sqlResults td');
   assert.equal(await p.locator('#sqlResults td').count(),40);
+  assert.match(await p.inputValue('#sqlEditor'),/region = 'South'/);
+  assert.match(await p.inputValue('#sqlEditor'),/2024-07/);
   await p.click('#menu');
   await p.click('nav a[href="#home"]');
   await p.waitForSelector('#home .focus');

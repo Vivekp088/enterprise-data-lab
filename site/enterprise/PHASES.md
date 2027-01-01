@@ -1,10 +1,10 @@
 # Asteron Supply implementation guide
 
-Start in Overview. Investigate the invoice, decide whether to release funds and check the Friday outcome. Use Profit explorer for the separate retrospective. A single week cannot be used to estimate the historical effect of your decision.
+Start in Dashboard. Select a fiscal year and region to filter monthly results, operating margin, overhead and the department SQL example. The profit forecast always uses FY26 as a holdout. Open Weekly simulation for the operational exercise. Investigate the invoice, decide whether to release funds and check the Friday outcome. Use Profit explorer for the separate retrospective. A single week cannot be used to estimate the historical effect of your decision.
 
 | Phase | Evidence and scope |
 | --- | --- |
-| 01 Navigation | Overview leads to operations and historical analysis. |
+| 01 Navigation | Dashboard leads to operations and historical analysis. |
 | 02 Company data | history.py generates four fiscal years. The seeded mix changes by region. Fixed monthly order counts limit demand inference. |
 | 03 Storage | SQLite keys connect sales to customers, products, suppliers and hubs. |
 | 04 Pipeline | Monthly replacement, rejected rows and aggregate reconciliation run locally. |
@@ -30,3 +30,11 @@ Start in Overview. Investigate the invoice, decide whether to release funds and 
 From the repository root run `python site/enterprise/history.py --check` and `node tests/enterprise.cjs`. In an empty directory run the downloaded `python history.py` to generate asteron.sqlite and monthly.csv. Inspect sales and rejected locally. The site ships aggregates only.
 
 Expected four-year sales total $199,453,833. Deduct $143,955,203 in product costs, $9,579,181 freight and $14,634,394 overhead to get $31,285,055. These are simulated amounts. No tax or interest is modeled.
+
+## Department analysis
+
+The department table has 1,920 rows, one per fiscal month, hub and department. Each bucket allocates a fixed share of overhead. Cumulative rounding ensures the last dollar reconciles. The comparison budget assumes $75,000 per hub each month. These weights model a planning exercise. Do not infer actual team performance or staffing needs from them.
+
+In Python notebook, press Shift + Enter to execute an independent cell against the selected monthly series and team totals. Export to .ipynb before leaving. Skulpt supports a Python subset and runs on demand in a browser worker. Use the exported notebook for a standard Python kernel. Only execute code you trust.
+
+The pricing simulation holds mix, unit cost and overhead constant. The FY26 comparison uses the same month a year earlier and a straight line fitted to the previous 36 months. Each method makes 12 fixed-origin predictions. Compare dollar errors before adopting the more complex model.

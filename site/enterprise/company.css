@@ -50,3 +50,25 @@
 #company .stat b{font-size:clamp(18px,5vw,24px)}
 }
 @media(max-width:380px){#monthBars button:nth-child(even) span{visibility:hidden}}
+
+@media(min-width:861px){
+ aside .brand{font-size:16px;white-space:nowrap;min-height:62px}
+ #routes small{margin:13px 12px 4px}
+ #routes a{margin:0;min-height:44px}
+}
+.plotScroll{overflow:auto;max-width:100%;margin:12px 0}
+.plotScroll table{width:100%;border-spacing:4px;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.plotScroll :is(td,th){padding:10px;border-radius:7px;text-align:right}
+.plotScroll tr>th:first-child{text-align:left;position:sticky;left:0;background:#fff}
+.plotScroll thead th{color:#53627a}
+.plotScroll svg{min-width:520px;width:100%;max-width:850px;display:block;font-size:12px;fill:#43536c}
+.plotLegend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;margin-top:24px}
+#bridge>div{grid-template-columns:72px minmax(0,1fr) 94px}
+#bridge b{text-align:right}
+#company .go:hover{background:#3b2d9a;color:white}
+@media(max-width:480px){
+ #bridge>div{grid-template-columns:65px minmax(0,1fr) 85px}
+ #routes a{font-size:12px;gap:4px;padding:5px}
+ #routes.expanded{overscroll-behavior:contain}
+}
+

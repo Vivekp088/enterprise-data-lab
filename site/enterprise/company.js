@@ -90,6 +90,35 @@ ${delta>0?'Pilot this mix with one product family and measure realized demand.':
 Assumes fixed overhead, constant unit cost and independent price and volume. No causal inference.
 Department amounts use fixed allocation weights. Budget is $75,000 per hub-month.`;
  }
+ function forecast(models,actual){
+  const series=[actual,...models.map(m=>m.pred)];
+  const high=Math.ceil(Math.max(...series.flat())/100000)*100000;
+  const x=i=>65+i*51,y=v=>207-179*v/high;
+  const labels=['Actual','Prior year','Linear trend'];
+  const colors=['#4035b6','#007566','#b64c14'];
+  const months=['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun'];
+  const mad=models[0].pred.reduce((n,p,i)=>n+(Math.abs(p-actual[i])<Math.abs(models[1].pred[i]-actual[i])),0);
+  return `<div class="plotLegend">${labels.map((n,i)=>`<b style="color:${colors[i]}">${['●','◆','▪'][i]} ${n}</b>`).join('')}</div>
+  <div class="plotScroll" tabindex="0" aria-label="FY26 profit comparison in dollars"><svg viewBox="0 0 655 240" role="img" aria-label="Actual profit and two forecasts. Monthly amounts available in table below.">
+  ${[0,.25,.5,.75,1].map(q=>`<path d="M62 ${y(high*q)}H638" stroke="#dce3ef"/><text x="56" y="${y(high*q)+4}" text-anchor="end">$${high*q/1000}k</text>`).join('')}
+  ${months.map((m,i)=>`<text x="${x(i)}" y="230" text-anchor="middle">${m}</text>`).join('')}
+  ${series.map((values,j)=>`<polyline fill="none" stroke="${colors[j]}" stroke-width="2.5" stroke-dasharray="${['none','6 4','3 4'][j]}" points="${values.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>
+  ${values.map((v,i)=>`<g transform="translate(${x(i)} ${y(v)})" fill="${colors[j]}"><title>${months[i]} · ${labels[j]} · ${dollars(v)}</title>${j===0?'<circle r="4"/>':'<rect x="-3" y="-3" width="6" height="6" transform="rotate('+(j===1?45:0)+')"/>'}</g>`).join('')}`).join('')}</svg></div>
+  <p>The prior-year estimate was closer in ${mad} of 12 months. One year of testing cannot establish that this will hold next year.</p>
+  <details><summary>Compare all 12 months</summary><div class="plotScroll" tabindex="0"><table><thead><tr><th>Month</th>${labels.map(n=>'<th>'+n+'</th>').join('')}</tr></thead><tbody>${months.map((m,i)=>`<tr><th>${m}</th>${series.map(s=>'<td>'+dollars(s[i])+'</td>').join('')}</tr>`).join('')}</tbody></table></div></details>`;
+ }
+ function matrix(y,h){
+  const cells=d.lines.map((name,j)=>[name,...[0,1,2,3].map(q=>{
+   const rows=d.rows.filter(r=>Math.floor(r[0]/3)===4*y+q&&(h<0||r[1]===h)&&r[2]===j);
+   return sum(rows,9)/sum(rows,5);
+  })]);
+  const values=cells.flatMap(row=>row.slice(1)),lo=Math.min(...values),hi=Math.max(...values);
+  el('marginGrid').innerHTML=`<thead><tr><th>Family</th>${['Jul–Sep','Oct–Dec','Jan–Mar','Apr–Jun'].map(q=>'<th>'+q+'</th>').join('')}</tr></thead><tbody>
+  ${cells.map(([name,...row])=>`<tr><th>${name}</th>${row.map(v=>`<td style="background:rgba(36,174,154,${.03+.38*(v-lo)/(hi-lo||1)})">${pc(v)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  const i=values.indexOf(lo),j=values.indexOf(hi);
+  el('rangeNote').textContent=`Lowest margin · ${cells[Math.floor(i/4)][0]}, Q${1+i%4} (${pc(lo)}). Highest · ${cells[Math.floor(j/4)][0]}, Q${1+j%4} (${pc(hi)}).`;
+ }
+
  function draw(){
   const y=+el('fy').value,h=+el('hub').value;
   data=snapshot(y,h);
@@ -109,18 +138,27 @@ Department amounts use fixed allocation weights. Budget is $75,000 per hub-month
    return `<div><span>${['Revenue','Goods','Freight','Overhead','Profit'][i]}</span><div><i style="left:${pc(Math.min(start,run)/a[2])};width:${pc(Math.abs(v)/a[2])}"></i></div><b>${dollars(v)}</b></div>`;
   }).join('');
   el('teamBars').innerHTML=departments.map(([name,amount])=>`<button data-team="${name}"><span>${name}</span><i style="width:${pc(amount/departments[0][1])}"></i><b>${dollars(amount)}</b></button>`).join('');
-  detail();scenario();
+  detail();scenario();matrix(y,h);
+  queries['Department budget']=departmentQuery(y,h);
   const models=evaluate(months.map(r=>r[6]));
   const best=models[0].mae<=models[1].mae?0:1;
   el('validation').innerHTML=`<small>Profit forecast · ${d.hubs[h]||'All regions'} · Fixed FY26 test</small><h3>${best?'Linear trend':'Same month last year'} had the lower average error</h3>
    <p>Trained on July 2022 through June 2025. Compared with the next 12 months, held out from training. Lower mean absolute error is better.</p>
    ${models.map(({mae},i)=>`<div class="meterRow">${i?'Linear trend':'Same month last year'}<b>${dollars(mae)} / month</b><i style="width:${pc(mae/Math.max(...models.map(m=>m.mae)))}"></i></div>`).join('')}
+   ${forecast(models,months.slice(-12).map(r=>r[6]))}
    <a class="more" href="#model">Compare ticket models →</a>`;
  }
  function inspectMonth(i){
   const r=data.series[i];
   [...el('monthBars').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
   el('monthDetail').textContent=d.months[+el('fy').value*12+i]+' · '+dollars(r[2])+' revenue · '+dollars(r[6])+' profit';
+ }
+ function departmentQuery(y,h){
+  return `SELECT department, SUM(allocated) AS overhead,
+ SUM(budget) AS plan, SUM(allocated-budget) AS variance
+ FROM departmental
+ WHERE period BETWEEN '${d.months[12*y]}' AND '${d.months[12*y+11]}'${h<0?'':" AND region = '"+d.hubs[h]+"'"}
+ GROUP BY department ORDER BY overhead DESC`;
  }
  function init(){
   el('fy').onchange=el('hub').onchange=el('seriesMetric').onchange=draw;
@@ -131,5 +169,5 @@ Department amounts use fixed allocation weights. Budget is $75,000 per hub-month
   el('brief').onclick=()=>download('management-review.txt',brief);
   el('budgetCSV').onclick=()=>download('department-costs.csv',[budgets[0],...data.lines].map(r=>r.join(',')).join('\r\n'),'text/csv');
  }
- return {budgets,plan,snapshot,evaluate,draw,init,download};
+ return {departmentQuery,budgets,plan,snapshot,evaluate,draw,init,download};
 })();
