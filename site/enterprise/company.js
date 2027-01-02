@@ -69,10 +69,24 @@ const Company=(()=>{
  function detail(){
   const [name,cost,budget,n]=data.departments.find(a=>a[0]===dept);
   const [weight,route,metric]=drivers[name];
-  el('teamInfo').innerHTML=`<small>${name} · ${n} employees company-wide</small><h3>${dollars(Math.abs(cost-budget))} ${cost>budget?'over':'under'} budget</h3>
-   <p>${dollars(cost)} allocated from ${weight}% of overhead against a ${dollars(budget)} plan. This is a planning assumption, not a measured team expense.</p>
-   <div class="weekKpi"><small>This week · All regions</small><b>${week()[names.indexOf(name)]}</b>${metric}</div>
-   <a class="more" href="#${route}">Open ${el('routes').querySelector('a[href="#'+route+'"]').textContent} →</a>`;
+  function label(tag,text){
+   const node=document.createElement(tag);
+   node.textContent=text;
+   return node;
+  }
+  const kpi=document.createElement('div');
+  kpi.className='weekKpi';
+  kpi.append(label('small','This week · All regions'),label('b',week()[names.indexOf(name)]),metric);
+  const routeName=el('routes').querySelector('a[href="#'+route+'"]').textContent;
+  const link=label('a','Open '+routeName+' →');
+  link.className='more';
+  link.href='#'+route;
+  el('teamInfo').replaceChildren(
+   label('small',`${name} · ${n} employees company-wide`),
+   label('h3',`${dollars(Math.abs(cost-budget))} ${cost>budget?'over':'under'} budget`),
+   label('p',`${dollars(cost)} allocated from ${weight}% of overhead against a ${dollars(budget)} plan. This is a planning assumption, not a measured team expense.`),
+   kpi,link
+  );
   for(const b of el('teamBars').children)b.setAttribute('aria-pressed',b.dataset.team===dept);
  }
  function scenario(){
